@@ -33,7 +33,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 16px;
-    background: var(--page);
+    background: radial-gradient(ellipse at 25% 0%, #3d7a3f 0%, #1f3d22 45%, #10240f 100%) fixed var(--page);
     font-family: "Fredoka", "Comic Sans MS", system-ui, sans-serif;
     color: var(--ink);
   }
@@ -49,7 +49,7 @@
   @media (max-width: 600px) {
     .modal { padding: 14px 12px; border-radius: 20px; }
     .modal h1 { font-size: 34px; }
-    .piece { width: 74px; }
+    .piece { width: 78px; font-size: 11px; }
     .row { gap: 10px; }
     button { font-size: 15px; padding: 8px 13px; }   /* bigger tap targets */
     .count input { height: 28px; }
@@ -93,13 +93,20 @@
   #publicBox { background: #fff; border-radius: 12px; padding: 4px 12px 10px; margin-top: 8px; }
   .pubroom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #c8e6c9; }
   .ioshint { font-size: 13px; color: #6d4c41; background: #fff3e0; border-radius: 10px; padding: 6px 10px; margin: 8px 0 0; }
-  #board { width: 100%; height: auto; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.45); display: block; }
+  #board { width: 100%; height: auto; border-radius: 28px; display: block; border: 7px solid #6d4320;
+           box-shadow: 0 0 0 3px #3e2723, 0 0 0 5px #a1683a, 0 12px 40px rgba(0,0,0,.55); }
+  .turnring { animation: ringglow 1.1s ease-in-out infinite; }
+  @keyframes ringglow { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+  .confetti i { position: absolute; top: -24px; border-radius: 2px; animation: confetti linear both; }
+  @keyframes confetti { from { transform: translateY(0) rotate(0); } to { transform: translateY(112vh) rotate(900deg); } }
   .label { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 11px; fill: var(--ink); text-anchor: middle; }
   .rule { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 11px; fill: #6d3f12; text-anchor: middle; }
   .num { font-weight: 700; font-size: 11px; fill: #fff; text-anchor: middle; }
   .emoji { text-anchor: middle; dominant-baseline: central; }
 
-  .panel { background: var(--paper); border: 4px solid var(--wood); border-radius: 22px; padding: 12px;
+  .panel { background: linear-gradient(#fffef0, #fff6d6); border: 4px solid var(--wood); border-radius: 22px; padding: 12px;
+           box-shadow: 0 0 0 3px #3e2723, 0 10px 30px rgba(0,0,0,.45);
            display: flex; flex-direction: column; gap: 10px; align-self: start;
            position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
   .panel > * { flex-shrink: 0; }
@@ -109,10 +116,10 @@
   #toast { background: #e8f5e9; border: 2px solid #81c784; color: #1b5e20; border-radius: 12px; padding: 6px 10px;
            font-weight: 600; font-size: 14px; text-align: center; }
   .panel h2 { margin: 0; font-family: "Luckiest Guy", "Fredoka", sans-serif; font-weight: 400; letter-spacing: 1px;
-              color: #e65100; font-size: 26px; text-align: center; }
+              color: #ff9800; font-size: 26px; text-align: center; text-shadow: 2px 2px 0 #4e2a0e; }
   .player { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 14px;
-            background: #fff; border: 2px solid #eadfc6; }
-  .player.current { border-color: #ff9800; box-shadow: 0 0 0 3px #ffe0b2; }
+            background: #fff; border: 2px solid #eadfc6; margin-bottom: 6px; box-shadow: 0 2px 0 #eadfc6; transition: transform .2s, box-shadow .2s; }
+  .player.current { border-color: #ff9800; background: linear-gradient(#fffdf5, #fff3e0); box-shadow: 0 0 0 3px #ffe0b2, 0 4px 10px rgba(230,81,0,.25); }
   .player svg { width: 46px; height: 46px; grid-row: span 4; }
   .pname { font-weight: 700; font-size: 15px; }
   .pname small { font-weight: 600; color: #8d6e63; font-size: 12px; }
@@ -133,14 +140,21 @@
   .cardshow { background: #fff8e1; border: 3px solid var(--wood); border-radius: 12px; padding: 10px 12px; text-align: center;
               font-weight: 600; font-size: 16px; margin-bottom: 8px; }
   .cardshow b { display: block; font-size: 12px; color: #8d6e63; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
-  .count { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
-  .count input { flex: 1; accent-color: #ff9800; }
-  .count span { min-width: 140px; font-weight: 700; font-size: 14px; }
-  button { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14px; border: 2px solid var(--wood); background: #fff;
-           color: #5d3a17; border-radius: 999px; padding: 6px 13px; cursor: pointer; margin: 3px 3px 3px 0; }
+  .count { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+  .count input { flex: 1; min-width: 0; accent-color: #ff9800; }
+  .count span { flex-basis: 100%; text-align: center; font-weight: 700; font-size: 17px; color: #5d3a17; }
+  .count button.step { width: 40px; height: 40px; padding: 0; margin: 0; font-size: 24px; line-height: 1; flex: none;
+                       background: #ff9800; color: #fff; border-color: #e65100; }
+  .count button.step:hover:not(:disabled) { background: #fb8c00; }
+  button { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14px; border: 2px solid var(--wood); background: linear-gradient(#fff, #fff4e0);
+           color: #5d3a17; border-radius: 999px; padding: 6px 13px; cursor: pointer; margin: 3px 3px 5px 0;
+           box-shadow: 0 3px 0 #b88b4a; transition: transform .06s, box-shadow .06s; }
   button:hover:not(:disabled) { background: #fff3e0; }
-  button.primary { background: #ff9800; color: #fff; border-color: #e65100; }
-  button.primary:hover:not(:disabled) { background: #fb8c00; }
+  button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #b88b4a; }
+  button.primary { background: linear-gradient(#ffb74d, #fb8c00); color: #fff; border-color: #e65100; box-shadow: 0 3px 0 #bf4d00; text-shadow: 0 1px 0 rgba(120,50,0,.5); }
+  button.primary:hover:not(:disabled) { background: linear-gradient(#ffa726, #f57c00); }
+  button.primary:active:not(:disabled) { box-shadow: 0 1px 0 #bf4d00; }
+  button:disabled { box-shadow: none; }
   button:disabled { opacity: .38; cursor: default; }
   .bob { animation: bob 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-5deg); }
@@ -173,16 +187,17 @@
   .overlay { position: fixed; inset: 0; background: rgba(15,35,18,.82); display: flex; align-items: center; justify-content: center;
              padding: 16px; z-index: 10; }
   .overlay[hidden] { display: none; }
-  .modal { background: var(--paper); border: 5px solid var(--wood); border-radius: 26px; padding: 18px 22px; max-width: 760px; width: 100%;
+  .modal { background: linear-gradient(#fffef0, #fff3cf); box-shadow: 0 0 0 3px #3e2723, 0 20px 60px rgba(0,0,0,.6); border: 5px solid var(--wood); border-radius: 26px; padding: 18px 22px; max-width: 760px; width: 100%;
            max-height: calc(100vh - 32px); overflow: auto; }
   .modal h1 { font-family: "Luckiest Guy", sans-serif; font-weight: 400; color: #e65100; text-align: center; margin: 0 0 4px;
               font-size: 44px; letter-spacing: 1px; text-shadow: 3px 3px 0 #4e2a0e; }
   .modal h3 { margin: 14px 0 6px; color: #5d3a17; }
-  .pieces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .piece { border: 3px solid transparent; border-radius: 16px; padding: 2px; background: #fff; cursor: pointer; text-align: center;
-           font-size: 12px; font-weight: 600; width: 80px; }
-  .piece svg { width: 66px; height: 94px; display: block; margin: 0 auto; }
-  .piece.sel { border-color: #ff9800; background: #fff3e0; }
+  .pieces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 490px; margin: 0 auto; }
+  .piece { border: 3px solid #eadfc6; border-radius: 16px; padding: 2px 2px 4px; background: #fff; cursor: pointer; text-align: center;
+           font-size: 12.5px; font-weight: 600; width: 112px; transition: transform .12s; }
+  .piece:hover { transform: translateY(-3px) rotate(-1.5deg); }
+  .piece svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+  .piece.sel { border-color: #ff9800; background: #fff3e0; box-shadow: 0 0 0 3px #ffe0b2; }
   .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
   .row label { font-weight: 600; }
   .row input, .row select { font-family: inherit; font-size: 15px; padding: 4px 8px; border-radius: 10px; border: 2px solid #d7c9a8; }
@@ -207,6 +222,9 @@
       <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
         <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".28"/>
       </filter>
+      <linearGradient id="dieW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3dccb"/></linearGradient>
+      <linearGradient id="dieY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#fbc02d"/></linearGradient>
+      <clipPath id="sceneClip"><rect x="-200" y="-125" width="400" height="250" rx="14"/></clipPath>
       <radialGradient id="cloudShade"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       <radialGradient id="sunGlow" cx="22%" cy="12%" r="75%"><stop offset="0" stop-color="#fffbe0" stop-opacity=".32"/><stop offset=".6" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
       <radialGradient id="vignette" cx="50%" cy="50%" r="72%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b2a0b" stop-opacity=".38"/></radialGradient>
@@ -321,7 +339,9 @@
       <summary>Prototype rule guesses</summary>
       <ul>
         <li>Everyone starts with the starting money you pick and one Roll Again card.</li>
-        <li>At the Banana Farm you roll the Banana Die, buy, then roll and move on the same turn.</li>
+        <li>At the Banana Farm you roll the Banana Die, then buy bananas and use the Bank (CDs) as often as you like, then roll and move on the same turn.</li>
+        <li>Everyone collects $5 each time they land on the Banana Farm.</li>
+        <li>At the Surplus Market you roll the Banana Die, shop, then roll the move die again and keep going.</li>
         <li>Moving backward stops at the Banana Farm (you can't pass it).</li>
         <li>Monkey Business cards are free: draw one on a Monkey Business space. Keep cards go in your hand (up to 3) and are played on your own turn, one per turn; the rest happen right away. A Banana Shield blocks the next card aimed at you.</li>
         <li>The Banana Farm and the Surplus Market are hard stops — everyone stops there. Land on either with your exact roll and you get a free banana.</li>
@@ -436,9 +456,24 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 // Sound effects, synthesized with Web Audio (no sound files). Browsers only allow sound after a click,
 // so the context starts on the first click.
 const SFX = (() => {
-  let ctx = null, on = true;
+  let ctx = null, on = true, out = null;
   const init = () => {
-    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      // Everything plays through one mixer: a compressor keeps loud moments from crackling, and a short
+      // "jungle clearing" echo (made from a burst of fading noise) gives the sounds some room.
+      out = ctx.createGain(); out.gain.value = .9;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18;
+      out.connect(comp).connect(ctx.destination);
+      try {
+        const len = Math.floor(ctx.sampleRate * 1.1), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+        const verb = ctx.createConvolver(), wet = ctx.createGain();
+        verb.buffer = ir; wet.gain.value = .16;
+        out.connect(verb).connect(wet).connect(comp);
+      } catch (e) {}
+    }
     if (ctx.state === "suspended") ctx.resume();
   };
   const ready = () => ctx && on && !TEST;
@@ -449,7 +484,7 @@ const SFX = (() => {
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + .03);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + .03);
   };
   // A voice-like sound: a buzzy tone sliding from f0 to f1, shaped by a vowel-ish filter, with optional wobble (vib, in Hz).
   const voice = (f0, f1, dur, at, { type = "sawtooth", formant = 900, q = 4, vol = .18, vib = 0 } = {}) => {
@@ -469,7 +504,7 @@ const SFX = (() => {
     g.gain.setValueAtTime(.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + .02);
     g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(f).connect(g).connect(ctx.destination);
+    o.connect(f).connect(g).connect(out);
     o.start(t); o.stop(t + dur + .05);
   };
   const noise = (dur, { vol = .2, at = 0, freq = 1200, q = 1 } = {}) => {
@@ -481,11 +516,69 @@ const SFX = (() => {
     const s = ctx.createBufferSource(); s.buffer = buf;
     const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
     const g = ctx.createGain(); g.gain.value = vol;
-    s.connect(f).connect(g).connect(ctx.destination); s.start(t);
+    s.connect(f).connect(g).connect(out); s.start(t);
+  };
+  // a bell / chime: the note plus a couple of quiet shimmering overtones
+  const bell = (freq, dur, { vol = .12, at = 0 } = {}) => {
+    tone(freq, dur, { vol, at }); tone(freq * 2.76, dur * .6, { vol: vol * .35, at }); tone(freq * 5.4, dur * .3, { vol: vol * .15, at });
+  };
+  // what each monkey's ride sounds like when it sets off
+  const RIDE_SFX = {
+    car() {        // vroom… beep beep!
+      voice(70, 190, .45, 0, { formant: 420, q: 2, vol: .2, vib: 12 });
+      tone(466, .09, { type: "square", vol: .06, at: .5 }); tone(466, .13, { type: "square", vol: .06, at: .63 });
+    },
+    bike() { [0, .16].forEach(at => { bell(2093, .3, { vol: .09, at }); bell(2637, .3, { vol: .07, at: at + .05 }); }); },   // ring-ring
+    pogo() { tone(170, .32, { type: "triangle", vol: .22, slide: 3.4 }); tone(340, .2, { vol: .08, at: .04, slide: 2.6 }); }, // boing!
+    airboat() {    // big fan spinning up, with a splash
+      voice(60, 130, .75, 0, { formant: 380, q: 1.5, vol: .2, vib: 26 });
+      noise(.7, { vol: .12, freq: 900, q: .6 }); noise(.3, { vol: .1, freq: 3000, q: .8, at: .45 });
+    },
+    truck() {      // growly engine and a deep horn
+      voice(42, 105, .6, 0, { formant: 260, q: 1.5, vol: .28, vib: 18 });
+      noise(.5, { vol: .16, freq: 180, q: .8 });
+      [165, 208].forEach(f => tone(f, .32, { type: "sawtooth", vol: .06, at: .62 }));
+    },
+    plane() {      // propeller buzzing up to speed
+      voice(95, 210, .8, 0, { formant: 700, q: 2, vol: .16, vib: 40 });
+      voice(190, 420, .8, 0, { type: "square", formant: 1400, q: 2, vol: .05, vib: 40 });
+    },
+    ostrich() {    // squawk squawk, pitter-patter
+      [0, .2].forEach(at => voice(980, 520, .16, at, { type: "square", formant: 1600, q: 3, vol: .12, vib: 80 }));
+      for (let i = 0; i < 6; i++) noise(.03, { vol: .16, freq: 1400, q: 2, at: .42 + i * .055 });
+    },
+    skate() {      // wheels rolling, then the tail clacks down
+      noise(.5, { vol: .16, freq: 650, q: 1.2 }); noise(.5, { vol: .06, freq: 2400, q: 2 });
+      noise(.04, { vol: .3, freq: 2800, q: 2, at: .5 }); tone(210, .09, { type: "triangle", vol: .2, at: .5, slide: .6 });
+    }
+  };
+  // the little sound each ride makes on every space it passes
+  const STEP_SFX = {
+    car: () => noise(.07, { vol: .07, freq: 420, q: 1 }),
+    truck: () => { noise(.09, { vol: .12, freq: 200, q: 1 }); tone(70, .08, { type: "triangle", vol: .12 }); },
+    bike: () => noise(.03, { vol: .09, freq: 3600, q: 4 }),
+    skate: () => { noise(.06, { vol: .08, freq: 800, q: 1.5 }); noise(.02, { vol: .1, freq: 3000, q: 3, at: .06 }); },
+    pogo: () => tone(260, .12, { type: "triangle", vol: .13, slide: 2.4 }),
+    ostrich: () => { noise(.03, { vol: .13, freq: 1300, q: 2 }); noise(.03, { vol: .1, freq: 1500, q: 2, at: .07 }); },
+    airboat: () => noise(.12, { vol: .07, freq: 1500, q: .7 }),
+    plane: () => noise(.12, { vol: .06, freq: 500, q: .8 })
   };
   return {
     init,
     get ctx() { return ctx; },
+    get dest() { return out; },
+    ride(name) { if (RIDE_SFX[name]) RIDE_SFX[name](); },
+    step(name) { STEP_SFX[name] ? STEP_SFX[name]() : this.hop(); },
+    click() { tone(620, .035, { type: "triangle", vol: .07, slide: 1.5 }); },
+    turn() { bell(784, .35, { vol: .08 }); bell(1175, .5, { vol: .08, at: .12 }); },                     // "your turn!"
+    chaching() {   // cash register: drawer rattle, then the bell
+      noise(.05, { vol: .2, freq: 3800, q: 2 }); noise(.05, { vol: .16, freq: 3000, q: 2, at: .07 });
+      bell(1568, .5, { vol: .1, at: .13 }); bell(2093, .7, { vol: .1, at: .2 });
+    },
+    sparkle() { for (let i = 0; i < 6; i++) tone(1800 + Math.random() * 2200, .16, { vol: .04, at: i * .05 }); },
+    letter() { [659, 784, 988, 1319].forEach((f, i) => bell(f, .5, { vol: .09, at: i * .09 })); this.sparkle(); },
+    scene() { tone(392, .1, { type: "triangle", vol: .1, slide: 1.5 }); bell(784, .3, { vol: .07, at: .08 }); bell(1175, .45, { vol: .07, at: .16 }); },   // picture card pops up
+    whoosh() { noise(.9, { vol: .12, freq: 900, q: .5 }); tone(1300, .9, { vol: .05, slide: .25 }); },
     get on() { return on; }, set on(v) { on = v; },
     flip() { noise(.09, { vol: .22, freq: 4200, q: .6 }); tone(900, .07, { vol: .05, at: .05, slide: 1.6 }); },
     // Monkey voices. pitch shifts the whole voice so each monkey sounds a bit different.
@@ -502,20 +595,33 @@ const SFX = (() => {
       for (let i = 0; i < 4; i++) voice(1550 * pitch, 1050 * pitch, .09, i * .1, { type: "square", formant: 1900, q: 2, vol: .11, vib: 70 });
       noise(.42, { vol: .1, freq: 2600, q: 1.5 });
     },
-    rattle(len = 1) { const n = Math.round(6 * len); for (let i = 0; i < n; i++) noise(.05, { vol: .28, at: i * (len * .8 / n) + Math.random() * .03, freq: 2200 + Math.random() * 1800, q: 3 }); },
+    rattle(len = 1) {   // a wooden die clattering across a table
+      const n = Math.round(7 * len);
+      for (let i = 0; i < n; i++) {
+        const at = i * (len * .8 / n) + Math.random() * .03, v = 1 - i / n * .5;
+        noise(.05, { vol: .26 * v, at, freq: 2200 + Math.random() * 1800, q: 3 });
+        tone(300 + Math.random() * 260, .05, { type: "triangle", vol: .12 * v, at, slide: .6 });
+      }
+    },
     land() { tone(150, .2, { type: "triangle", vol: .35, slide: .5 }); noise(.08, { vol: .22, freq: 700 }); },
     hop() { tone(480, .09, { vol: .1, slide: 1.7 }); },
     boom() { noise(.7, { vol: .7, freq: 140, q: .7 }); tone(85, .5, { type: "sawtooth", vol: .22, slide: .3 }); tone(600, .45, { type: "square", vol: .05, at: .18, slide: 2.6 }); },
-    coin() { tone(1320, .07, { type: "square", vol: .06 }); tone(1760, .22, { type: "square", vol: .06, at: .07 }); },
+    coin() { tone(1320, .07, { type: "square", vol: .045 }); bell(1760, .3, { vol: .07, at: .07 }); },
     pop() { tone(330 + Math.random() * 120, .1, { vol: .16, slide: 2.2 }); },
     card() { noise(.14, { vol: .16, freq: 3200, q: .8 }); },
     sad() { [392, 370, 349, 330].forEach((f, i) => tone(f, i === 3 ? .55 : .26, { type: "triangle", vol: .16, at: i * .24, slide: i === 3 ? .8 : 0 })); },
     cheer() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, { type: "triangle", vol: .15, at: i * .09 })); },
-    win() { [523, 659, 784, 1047, 0, 784, 1047].forEach((f, i) => f && tone(f, .3, { type: "square", vol: .07, at: i * .15 })); },
+    win() {   // a little fanfare with harmony, a drum roll and a sparkly finish
+      [523, 659, 784, 1047, 0, 784, 1047].forEach((f, i) => { if (!f) return;
+        tone(f, .3, { type: "square", vol: .06, at: i * .15 }); tone(f * 1.25, .3, { type: "triangle", vol: .07, at: i * .15 }); tone(f / 2, .3, { type: "triangle", vol: .1, at: i * .15 }); });
+      for (let i = 0; i < 10; i++) noise(.04, { vol: .08 + i * .012, freq: 1800, q: 1, at: i * .045 });
+      [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, 1.2, { vol: .07, at: 1.05 + i * .04 }));
+      noise(.6, { vol: .12, freq: 6000, q: .5, at: 1.05 });
+    },
     dance() { [523, 659, 784, 659, 523, 784, 880, 784, 659, 523, 587, 659, 523, 0, 784, 1047].forEach((f, i) => f && tone(f, .14, { type: "triangle", vol: .13, at: i * .16 })); }
   };
 })();
-document.addEventListener("click", () => SFX.init());
+document.addEventListener("click", e => { SFX.init(); if (e.isTrusted && e.target.closest && e.target.closest("button, .piece")) SFX.click(); });
 
 // Background music: an original, bouncy ragtime-style loop (marimba melody, oom-pah bass, shaker),
 // written for this game and played by the browser — no recording or license needed.
@@ -577,7 +683,7 @@ const MUSIC = (() => {
     start() {
       const ctx = SFX.ctx;
       if (!on || TEST || timer || !ctx) return;
-      out = ctx.createGain(); out.gain.value = .35; out.connect(ctx.destination);
+      out = ctx.createGain(); out.gain.value = .35; out.connect(SFX.dest || ctx.destination);
       next = ctx.currentTime + .1; step = 0;
       timer = setInterval(schedule, 60);
     },
@@ -631,6 +737,7 @@ SPACES.forEach(s => { if (s.t === "shop") s.r = `${s.cap} @ $${s.price}`; });
 const N = SPACES.length;
 const SURPLUS = 29, INSPECTOR = 12;
 const BANANA_DIE = [1, 1, 1, 2, 2, 3];
+const FARM_BONUS = 5;   // collected every time a monkey lands on the Banana Farm
 const CDS = [
   { cost: 5, bank: 6, early: 4 }, { cost: 10, bank: 13, early: 8 },
   { cost: 15, bank: 20, early: 12 }, { cost: 20, bank: 27, early: 16 }
@@ -639,9 +746,11 @@ const LOANS = CDS.map(c => ({ borrow: c.early, repay: c.bank }));
 const LETTERS = ["M", "O", "N", "K", "E", "Y"];
 const LETTER_PRICES = [10, 20, 30, 40];
 const PIECES = [
-  ["girl", "#ec407a", "Pink"], ["girl", "#ab47bc", "Purple"], ["girl", "#ff7043", "Coral"], ["girl", "#26c6da", "Aqua"],
-  ["boy", "#1e88e5", "Blue"], ["boy", "#43a047", "Green"], ["boy", "#e53935", "Red"], ["boy", "#fb8c00", "Orange"]
+  ["girl", "#ec407a", "Pink", "car"], ["girl", "#ab47bc", "Purple", "bike"], ["girl", "#ff7043", "Coral", "pogo"], ["girl", "#26c6da", "Aqua", "airboat"],
+  ["boy", "#1e88e5", "Blue", "truck"], ["boy", "#43a047", "Green", "plane"], ["boy", "#e53935", "Red", "ostrich"], ["boy", "#fb8c00", "Orange", "skate"]
 ];
+// what a piece rides (car, bike, pogo stick…) goes with its color
+const rideOf = color => (PIECES.find(p => p[1] === color) || [])[3];
 const AI_NAMES = ["Coco", "Bongo", "Kiki", "Mango", "Peanut", "Zuzu"];
 
 const DECKS = {
@@ -902,6 +1011,138 @@ function drawBody(g, f, kind, color) {
 }
 const BODY_SHIFT = -37;   // centers a full-body monkey (head top ≈ -45, feet ≈ +120) on its spot
 
+// ---------- rides: every playing piece is a monkey on something different ----------
+// Drawn in the same units as the monkey's body (head at 0,0; feet near y = 110). back() is drawn behind the
+// monkey, front() in front of it. pose = how the arms and legs rest [armL, armR, legL, legR];
+// hideLegs = the monkey sits inside, so its legs aren't drawn. The ride is painted in the player's color.
+const wheel = (g, x, y, r, hub = "#cfd8dc") => {
+  sp("circle", { cx: x, cy: y, r, fill: "#37474f", "stroke-width": 2 }, g);
+  el("circle", { cx: x, cy: y, r: r * .52, fill: hub, stroke: OL, "stroke-width": 1.5 }, g);
+  el("circle", { cx: x, cy: y, r: r * .15, fill: OL }, g);
+};
+const shine = (g, d, w = 3) => el("path", { d, fill: "none", stroke: "rgba(255,255,255,.55)", "stroke-width": w, "stroke-linecap": "round" }, g);
+const outlined = (g, d, color, w) => {
+  el("path", { d, fill: "none", stroke: OL, "stroke-width": w + 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  el("path", { d, fill: "none", stroke: color, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+};
+const RIDES = {
+  car: { name: "Car", hideLegs: true, pose: [-15, -52, 0, 0],
+    front(g, c) {
+      sp("path", { d: "M 30 78 L 40 54 L 47 56 L 42 78 Z", fill: "#b3e5fc", "stroke-width": 2 }, g);
+      sp("path", { d: "M -66 104 L -66 88 Q -64 77 -50 76 L 44 76 Q 64 78 68 94 L 68 104 Q 68 108 62 108 L -60 108 Q -66 108 -66 104 Z", fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -56 84 Q -10 80 44 83");
+      el("path", { d: "M -6 82 L -6 104", stroke: OL, "stroke-width": 1.5, opacity: .45 }, g);
+      sp("circle", { cx: 63, cy: 91, r: 4.5, fill: "#fff59d" }, g);
+      sp("rect", { x: -71, y: 97, width: 8, height: 7, rx: 2, fill: "#b0bec5" }, g);
+      wheel(g, -38, 108, 13); wheel(g, 40, 108, 13);
+    } },
+  bike: { name: "Bike", pose: [-30, -55, 18, -18],
+    front(g, c) {
+      [-36, 36].forEach(x => {
+        el("circle", { cx: x, cy: 102, r: 19, fill: "none", stroke: "#37474f", "stroke-width": 5 }, g);
+        for (let a = 0; a < 4; a++) el("path", { d: `M ${x - 17} 102 L ${x + 17} 102`, stroke: "#90a4ae", "stroke-width": 1.2, transform: `rotate(${a * 45 + 10} ${x} 102)` }, g);
+        el("circle", { cx: x, cy: 102, r: 3, fill: OL }, g);
+      });
+      outlined(g, "M -36 102 L -10 80 L 24 80 L 36 102 M -10 80 L 4 102 L 24 80 M 24 80 L 30 58", c, 4);
+      outlined(g, "M 20 59 L 42 55", "#78909c", 3);
+      sp("ellipse", { cx: -11, cy: 77, rx: 10, ry: 4, fill: "#3e2723" }, g);
+      sp("rect", { x: -2, y: 103, width: 13, height: 4.5, rx: 2, fill: "#607d8b" }, g);
+      sp("circle", { cx: 44, cy: 52, r: 4, fill: "#ffca28" }, g);   // bell
+    } },
+  pogo: { name: "Pogo Stick", pose: [28, -28, 6, -6],
+    front(g, c) {
+      outlined(g, "M 0 58 L 0 108", c, 6);
+      outlined(g, "M -46 66 L 46 66", "#b0bec5", 4);
+      outlined(g, "M -47 66 L -36 66 M 36 66 L 47 66", "#3e2723", 5);
+      sp("rect", { x: -22, y: 106, width: 44, height: 6, rx: 3, fill: "#607d8b" }, g);
+      el("path", { d: "M 0 112 l -8 2 l 16 3 l -16 3 l 8 2", fill: "none", stroke: "#78909c", "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      sp("ellipse", { cx: 0, cy: 124, rx: 7, ry: 3.2, fill: "#37474f" }, g);
+      // boing lines
+      [-1, 1].forEach(d => el("path", { d: `M ${d * 14} 120 q ${d * 6} 3 ${d * 10} -2`, fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: .8 }, g));
+    } },
+  airboat: { name: "Airboat", hideLegs: true, pose: [-10, -48, 0, 0],
+    back(g, c) {
+      sp("path", { d: "M -60 92 L -54 58 L -46 58 L -40 92 Z", fill: "#78909c" }, g);
+      sp("circle", { cx: -50, cy: 54, r: 30, fill: "rgba(207,216,220,.6)", "stroke-width": 3 }, g);
+      el("path", { d: "M -80 54 L -20 54 M -50 24 L -50 84 M -71 33 L -29 75 M -71 75 L -29 33", stroke: OL, "stroke-width": 1, opacity: .35 }, g);
+      [15, 75, 135].forEach(a => sp("ellipse", { cx: -50, cy: 54, rx: 26, ry: 5, fill: "#fafafa", "stroke-width": 1.2, transform: `rotate(${a} -50 54)` }, g));
+      sp("circle", { cx: -50, cy: 54, r: 5, fill: c }, g);
+    },
+    front(g, c) {
+      sp("path", { d: "M -76 88 L 62 88 Q 76 88 80 80 Q 78 104 58 110 L -64 110 Q -74 108 -76 88 Z", fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -66 95 L 56 95");
+      let wave = "M -86 115";
+      for (let i = 0; i < 6; i++) wave += " q 7 -7 14.3 0 q 7 7 14.3 0";
+      el("path", { d: wave, fill: "none", stroke: "#0288d1", "stroke-width": 6.5, "stroke-linecap": "round" }, g);
+      el("path", { d: wave, fill: "none", stroke: "#81d4fa", "stroke-width": 4, "stroke-linecap": "round" }, g);
+    } },
+  truck: { name: "Monster Truck", hideLegs: true, pose: [-15, -52, 0, 0],
+    back(g) { [-54, -45].forEach(x => sp("rect", { x, y: 32, width: 6, height: 40, rx: 3, fill: "#b0bec5" }, g)); },
+    front(g, c) {
+      sp("path", { d: "M 26 68 L 34 47 L 41 49 L 38 68 Z", fill: "#b3e5fc", "stroke-width": 2 }, g);
+      sp("path", { d: "M -62 88 L -62 72 Q -60 66 -52 66 L 46 66 Q 60 68 64 80 L 64 88 Z", fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -54 71 L 44 71", 2.5);
+      sp("path", { d: "M -28 70 L -12 70 L -19 77 L -7 77 L -30 87 L -24 80 L -34 80 Z", fill: "#ffeb3b", "stroke-width": 1.2 }, g);
+      sp("circle", { cx: 59, cy: 77, r: 4, fill: "#fff59d" }, g);
+      [-36, 38].forEach(x => el("path", { d: `M ${x - 6} 88 l 12 2.5 l -12 2.5 l 12 2.5`, fill: "none", stroke: "#78909c", "stroke-width": 2.5 }, g));
+      [-36, 38].forEach(x => {
+        for (let a = 0; a < 8; a++) sp("rect", { x: x - 3.5, y: 104 - 25, width: 7, height: 7, rx: 1.5, fill: "#263238", "stroke-width": 1, transform: `rotate(${a * 45} ${x} 104)` }, g);
+        wheel(g, x, 104, 21, "#ffca28");
+      });
+    } },
+  plane: { name: "Biplane", hideLegs: true, pose: [-10, -45, 0, 0],
+    back(g, c) {
+      [-30, 38].forEach(x => el("path", { d: `M ${x} -50 L ${x} 88`, stroke: "#8d6e63", "stroke-width": 4, "stroke-linecap": "round" }, g));
+      sp("rect", { x: -44, y: -62, width: 96, height: 13, rx: 6.5, fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -34 -58 L 42 -58", 2.5);
+      sp("path", { d: "M -58 74 L -82 44 L -64 46 L -46 70 Z", fill: c, "stroke-width": 2.5 }, g);
+    },
+    front(g, c) {
+      sp("path", { d: "M -72 76 Q -30 64 22 66 Q 56 68 62 82 Q 56 98 22 100 Q -30 100 -72 86 Z", fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -52 77 Q -6 70 46 76");
+      sp("circle", { cx: -34, cy: 83, r: 7, fill: "#fff", "stroke-width": 1.5 }, g);
+      el("path", { d: "M -34 78 l 1.5 3.4 3.6 .3 -2.8 2.4 .9 3.5 -3.2 -1.9 -3.2 1.9 .9 -3.5 -2.8 -2.4 3.6 -.3 Z", fill: c }, g);
+      sp("rect", { x: -40, y: 89, width: 88, height: 11, rx: 5.5, fill: c, "stroke-width": 2.5 }, g);
+      shine(g, "M -32 93 L 40 93", 2.5);
+      el("path", { d: "M 8 100 L 4 110", stroke: OL, "stroke-width": 3, "stroke-linecap": "round" }, g);
+      wheel(g, 4, 113, 8);
+      sp("ellipse", { cx: 64, cy: 82, rx: 5, ry: 10, fill: "#b0bec5" }, g);
+      el("ellipse", { cx: 71, cy: 82, rx: 5, ry: 28, fill: "rgba(255,255,255,.5)", stroke: "rgba(59,42,26,.3)", "stroke-width": 1 }, g);
+      sp("ellipse", { cx: 71, cy: 67, rx: 3.5, ry: 13, fill: "#8d6e63" }, g);
+      sp("ellipse", { cx: 71, cy: 97, rx: 3.5, ry: 13, fill: "#8d6e63" }, g);
+      sp("circle", { cx: 71, cy: 82, r: 4.5, fill: "#ffca28" }, g);
+    } },
+  ostrich: { name: "Ostrich", hideLegs: true, pose: [-10, -42, 0, 0],
+    back(g, c) {
+      [[-40, 70, -30], [-47, 79, -8], [-44, 89, 14]].forEach(([x, y, a]) => sp("ellipse", { cx: x, cy: y, rx: 15, ry: 7, fill: "#fafafa", transform: `rotate(${a} ${x} ${y})` }, g));
+      outlined(g, "M 26 82 Q 64 72 58 32", "#f4b6a0", 8);
+      sp("path", { d: "M 64 20 L 85 26 L 64 31 Z", fill: "#ffb300" }, g);
+      sp("circle", { cx: 58, cy: 24, r: 10.5, fill: "#f4b6a0" }, g);
+      el("circle", { cx: 61, cy: 21, r: 3.8, fill: "#fff", stroke: OL, "stroke-width": 1 }, g);
+      el("circle", { cx: 62, cy: 21, r: 1.8, fill: OL }, g);
+      el("path", { d: "M 51 16 l -3 -8 M 56 14 l 0 -9 M 61 15 l 3 -8", stroke: OL, "stroke-width": 1.8, "stroke-linecap": "round" }, g);
+      el("path", { d: "M 48 58 Q 58 50 57 34", fill: "none", stroke: c, "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+    },
+    front(g, c) {
+      outlined(g, "M -8 98 L -15 110 L -9 122 l 10 2 M -9 122 l -8 3", "#f4b6a0", 3.5);
+      outlined(g, "M 10 98 L 19 110 L 13 122 l 10 2 M 13 122 l -8 3", "#f4b6a0", 3.5);
+      sp("ellipse", { cx: 0, cy: 84, rx: 36, ry: 19, fill: "#455a64", "stroke-width": 2.5 }, g);
+      sp("path", { d: "M -28 86 Q -6 78 26 88 Q 6 100 -22 96 Z", fill: "#78909c" }, g);
+      el("path", { d: "M -20 95 q 5 3 9 0 M -6 97 q 5 3 9 0 M 8 95 q 5 3 9 -1", fill: "none", stroke: "#fafafa", "stroke-width": 2, "stroke-linecap": "round" }, g);
+      sp("path", { d: "M -17 66 Q 0 61 17 66 L 19 80 Q 0 85 -19 80 Z", fill: c, "stroke-width": 2 }, g);
+      shine(g, "M -12 70 Q 0 67 12 70", 2);
+    } },
+  skate: { name: "Skateboard", pose: [72, -72, 14, -14],
+    front(g, c) {
+      sp("path", { d: "M -50 106 Q -46 113 -36 113 L 36 113 Q 46 113 50 106 L 50 111 Q 46 119 36 119 L -36 119 Q -46 119 -50 111 Z", fill: c, "stroke-width": 2 }, g);
+      shine(g, "M -34 116 L 34 116", 1.8);
+      [-28, 28].forEach(x => { sp("rect", { x: x - 5, y: 118, width: 10, height: 4, rx: 1.5, fill: "#90a4ae" }, g);
+        sp("circle", { cx: x, cy: 124, r: 5.5, fill: "#ffca28" }, g); el("circle", { cx: x, cy: 124, r: 1.6, fill: OL }, g); });
+      // speed lines
+      [[-62, 100, 12], [-66, 110, 16], [-60, 120, 10]].forEach(([x, y, w]) => el("path", { d: `M ${x} ${y} l ${-w} 0`, stroke: "#fff", "stroke-width": 2.5, "stroke-linecap": "round", opacity: .8 }, g));
+    } }
+};
+
 // ---------- jungle plants and animals (drawn in about a 100×100 box; plants stand on y = 50) ----------
 const leaf = (g, a, len, fill, x = 0, y = 0) => sp("path", { d: `M 0 0 Q ${len * .45} ${-len * .32} ${len} ${-len * .06} Q ${len * .5} ${len * .02} 0 0 Z`, fill, stroke: "#2e7d32", transform: `translate(${x} ${y}) rotate(${a})` }, g);
 const DECOR = {
@@ -1139,6 +1380,8 @@ function token(x, y, size, kind, color, rot, parent, body = false) {
   const outer = el("g", { transform: `translate(${x} ${y}) rotate(${rot}) scale(${size / 100})`, filter: "url(#shadow)" }, parent);
   const t = body ? el("g", { transform: `translate(0 ${BODY_SHIFT})` }, outer) : outer;
   const f = faceFor(color);
+  const ride = body ? RIDES[rideOf(color)] : null;
+  if (ride && ride.back) ride.back(el("g", {}, t), color);
   if (body) outer.limbs = drawBody(t, f, kind, color);
   drawMonkey(t, f);
   const dark = "rgba(0,0,0,.28)";
@@ -1157,10 +1400,17 @@ function token(x, y, size, kind, color, rot, parent, body = false) {
     el("path", { d: "M 0 0 L 17 -9 L 17 9 Z", fill: color, stroke: dark, "stroke-width": 2, "stroke-linejoin": "round" }, b);
     el("rect", { x: -4.5, y: -5, width: 9, height: 10, rx: 3, fill: color, stroke: dark, "stroke-width": 2 }, b);
   }
+  if (ride) {
+    ride.front(el("g", {}, t), color);
+    const L = outer.limbs;
+    L.base = ride.pose;
+    if (ride.hideLegs) { L.legL.setAttribute("display", "none"); L.legR.setAttribute("display", "none"); }
+    ["armL", "armR", "legL", "legR"].forEach((k, i) => L[k].setAttribute("transform", `rotate(${ride.pose[i]})`));
+  }
   return outer;
 }
 function miniToken(kind, color, body = false) {
-  const s = el("svg", { viewBox: body ? "-62 -86 124 176" : "-56 -56 112 112" });
+  const s = el("svg", { viewBox: body ? "-92 -104 184 200" : "-56 -56 112 112" });
   token(0, 0, 100, kind, color, 0, s, body);
   return s;
 }
@@ -1349,10 +1599,10 @@ function drawDice(m, b) {
   const g = $("#dice");
   g.innerHTML = "";
   const die = el("g", { transform: "translate(520 632) rotate(-10)", filter: "url(#shadow)" }, g);
-  el("rect", { x: -22, y: -22, width: 44, height: 44, rx: 9, fill: "#fff", stroke: "#3b2a1a", "stroke-width": 3 }, die);
+  el("rect", { x: -22, y: -22, width: 44, height: 44, rx: 9, fill: "url(#dieW)", stroke: "#3b2a1a", "stroke-width": 3 }, die);
   PIPS[m].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 4.2, fill: "#3b2a1a" }, die));
   const bd = el("g", { transform: "translate(578 640) rotate(12)", filter: "url(#shadow)" }, g);
-  el("rect", { x: -22, y: -22, width: 44, height: 44, rx: 9, fill: "#ffeb3b", stroke: "#3b2a1a", "stroke-width": 3 }, bd);
+  el("rect", { x: -22, y: -22, width: 44, height: 44, rx: 9, fill: "url(#dieY)", stroke: "#3b2a1a", "stroke-width": 3 }, bd);
   el("text", { y: 2, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Fredoka", "font-weight": 700, "font-size": 20, fill: "#6d3f12" }, bd, "$" + b);
   el("text", { x: 549, y: 680, class: "label", style: "font-size:10px" }, g, "move die · Banana Die");
 }
@@ -1430,6 +1680,8 @@ function placeTokens() {
   // p.g = position on the board · p.bob = idle bounce (CSS) · p.body = squash / stretch / tilt / spin
   S.players.forEach(p => {
     p.g = el("g", {}, layer);
+    p.ring = el("ellipse", { cy: 30, rx: 30, ry: 10, class: "turnring", fill: "rgba(255,235,59,.25)", stroke: "#ffeb3b", "stroke-width": 3, display: "none" }, p.g);
+    p.shadow = el("ellipse", { cy: 30, rx: 24, ry: 6.5, fill: "rgba(0,0,0,.3)" }, p.g);
     p.bob = el("g", {}, p.g);
     p.body = el("g", {}, p.bob);
     p.limbs = token(0, 0, 34, p.kind, p.color, 0, p.body, true).limbs;
@@ -1440,8 +1692,11 @@ function placeTokens() {
 }
 // arm and leg angles in degrees (0 = hanging down normally)
 function pose(p, armL = 0, armR = 0, legL = 0, legR = 0) {
-  if (!p.limbs) return;
-  [["armL", armL], ["armR", armR], ["legL", legL], ["legR", legR]].forEach(([k, a]) => p.limbs[k].setAttribute("transform", `rotate(${a})`));
+  if (!p.limbs || !p.limbs.armL || !p.limbs.armL.setAttribute) return;
+  // a monkey on a ride keeps its riding pose (hands on the wheel…) and only wiggles a little
+  const base = p.limbs.base;
+  [["armL", armL], ["armR", armR], ["legL", legL], ["legR", legR]].forEach(([k, a], i) =>
+    p.limbs[k].setAttribute("transform", `rotate(${base ? base[i] + a * .35 : a})`));
 }
 function setTok(p, x, y, sx = 1, sy = 1, rot = 0) {
   p.g.setAttribute("transform", `translate(${x} ${y})`);
@@ -1449,7 +1704,11 @@ function setTok(p, x, y, sx = 1, sy = 1, rot = 0) {
 }
 function positionTokens() {
   // the monkey whose turn it is bobs in place
-  S.players.forEach((p, i) => p.bob && p.bob.classList.toggle("bob", i === S.turn && !S.winner && !p.animating && !FX_OFF));
+  S.players.forEach((p, i) => {
+    const mine = i === S.turn && !S.winner && !p.animating && !FX_OFF;
+    if (p.bob && p.bob.classList) p.bob.classList.toggle("bob", mine);
+    if (p.ring && p.ring.setAttribute) p.ring.setAttribute("display", mine ? "inline" : "none");
+  });
   const bySpace = {};
   S.players.forEach(p => { if (!p.animating) (bySpace[p.pos] = bySpace[p.pos] || []).push(p); });
   Object.entries(bySpace).forEach(([pos, list]) => {
@@ -1488,17 +1747,20 @@ async function tween(p, tx, ty, ms) {
   const sx = p.x, sy = p.y, dir = Math.sign(tx - sx) || 1;
   p.animating = true;
   p.bob.classList.remove("bob");
-  SFX.hop();
+  p.ring.setAttribute("display", "none");
+  SFX.step(rideOf(p.color));
   p.g.parentNode.appendChild(p.g);
   await animate(ms, k => {
     const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     const air = Math.sin(k * Math.PI);
+    p.shadow.setAttribute("cy", 30 + air * 26); p.shadow.setAttribute("rx", 24 - air * 8);   // the shadow stays on the ground
     setTok(p, sx + (tx - sx) * e, sy + (ty - sy) * e - air * 26, 1 - air * .1, 1 + air * .18, dir * air * 14);
     camTrack(p, sx + (tx - sx) * e, sy + (ty - sy) * e);
     const swing = Math.sin(k * Math.PI * 2) * 30;               // walking stride: legs one way, arms the other
     pose(p, swing * .8 + air * 25, -swing * .8 - air * 25, -swing, swing);
   });
   pose(p);
+  p.shadow.setAttribute("cy", 30); p.shadow.setAttribute("rx", 24);
   dust(tx, ty + 18);
   await animate(Math.min(120, ms * .6), k => {
     const sq = Math.sin(k * Math.PI) * .22;
@@ -1517,6 +1779,465 @@ function dust(x, y) {
     }).then(() => c.remove());
   });
 }
+// a burst of smoke (cannon blast, hard landing)
+function puff(x, y, n = 10) {
+  if (FX_OFF) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 42, r = 7 + Math.random() * 10;
+    const c = el("circle", { cx: x, cy: y, r, fill: i % 3 ? "#eceff1" : "#ffcc80", opacity: .9 }, $("#fx"));
+    animate(550 + Math.random() * 350, k => {
+      c.setAttribute("cx", x + Math.cos(a) * d * k); c.setAttribute("cy", y + Math.sin(a) * d * k - 16 * k);
+      c.setAttribute("r", r * (1 + k)); c.setAttribute("opacity", .9 * (1 - k));
+    }).then(() => c.remove());
+  }
+}
+const STAR = "M 0 -7 L 2 -2 L 7 0 L 2 2 L 0 7 L -2 2 L -7 0 L -2 -2 Z";
+// one fading star left behind by a flying monkey
+function trailStar(x, y, color) {
+  const st = el("path", { d: STAR, fill: Math.random() < .5 ? "#fff59d" : color, stroke: "#fff", "stroke-width": .8 }, $("#fx"));
+  const dx = (Math.random() - .5) * 26, dy = (Math.random() - .5) * 26, sc = 1 + Math.random() * 1.2;
+  animate(520, k => st.setAttribute("transform", `translate(${x + dx * k} ${y + dy * k + 20 * k}) rotate(${k * 160}) scale(${sc * (1 - k)})`)).then(() => st.remove());
+}
+// a little shower of sparkles: money collected, a letter bought
+function sparkle(at, n = 9, color = "#fff59d") {
+  if (FX_OFF) return;
+  SFX.sparkle();
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = 26 + Math.random() * 38;
+    const st = el("path", { d: STAR, fill: color, stroke: "#f9a825", "stroke-width": 1 }, $("#fx"));
+    animate(700 + Math.random() * 350, k => st.setAttribute("transform",
+      `translate(${at.x + Math.cos(a) * d * k} ${at.y - 12 + Math.sin(a) * d * k - 22 * k}) rotate(${k * 200}) scale(${1.5 * Math.sin(k * Math.PI)})`)).then(() => st.remove());
+  }
+}
+// a ring that spreads out from a space when a monkey lands on it
+function ringPulse(c, r, color = "#fff") {
+  if (FX_OFF) return;
+  [0, 180].forEach(delay => setTimeout(() => {
+    const e = el("circle", { cx: c.x, cy: c.y, r, fill: "none", stroke: color, "stroke-width": 6 }, $("#fx"));
+    animate(650, k => { e.setAttribute("r", r * (1 + k * .5)); e.setAttribute("opacity", 1 - k); e.setAttribute("stroke-width", 6 * (1 - k) + 1); }).then(() => e.remove());
+  }, delay));
+}
+// confetti falling down the whole screen for the winner
+function confetti() {
+  if (FX_OFF) return;
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const colors = ["#ffd54a", "#ff8a65", "#81d4fa", "#aed581", "#f48fb1", "#ba68c8", "#fff"];
+  for (let i = 0; i < 110; i++) {
+    const d = document.createElement("i");
+    d.style.cssText = `left:${Math.random() * 100}%;background:${pick(colors)};animation-delay:${Math.random() * 3}s;` +
+                      `animation-duration:${2.6 + Math.random() * 2.4}s;width:${7 + Math.random() * 7}px;height:${10 + Math.random() * 10}px`;
+    box.appendChild(d);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 9000);
+}
+// ---------- landing scenes: a little picture of monkeys doing what the space is about ----------
+// Each scene is drawn in a 400×250 box centered on (0, 0); the ground is around y = 62 and monkeys stand near y = 100.
+// A scene monkey: x, y = where its feet stand, s = size, pose = [armL, armR, legL, legR] in degrees
+// (arms: 150 / -150 = straight up, 60 / -60 = reaching out). o: rot, flip, sit (no legs), kind + color (clothes), hat.
+function sceneMonkey(g, x, y, s, face, pose = [0, 0, 0, 0], o = {}) {
+  const m = el("g", { transform: `translate(${x} ${y - 112 * s}) rotate(${o.rot || 0}) scale(${(o.flip ? -1 : 1) * s} ${s})` }, g);
+  const L = drawBody(m, FACES[face], o.kind || "none", o.color);
+  drawMonkey(m, FACES[face]);
+  ["armL", "armR", "legL", "legR"].forEach((k, i) => L[k].setAttribute("transform", `rotate(${pose[i]})`));
+  if (o.sit) { L.legL.setAttribute("display", "none"); L.legR.setAttribute("display", "none"); }
+  const hats = { straw: ["strawhat", 0, -30, 66], top: ["tophat", 0, -42, 52], helmet: ["helmet", 0, -30, 70], cap: ["cap", 2, -30, 66], glasses: ["glasses", 0, -9, 54] };
+  if (o.hat === "party") {
+    sp("path", { d: "M -15 -27 L 0 -64 L 15 -27 Z", fill: o.hatColor || "#ec407a" }, m);
+    el("path", { d: "M -9 -40 L 9 -44 M -5 -51 L 5 -53", stroke: "#fff", "stroke-width": 3 }, m);
+    sp("circle", { cx: 0, cy: -65, r: 5, fill: "#fff59d" }, m);
+  } else if (hats[o.hat]) { const [n, hx, hy, hs] = hats[o.hat]; icon(n, hx, hy, hs, m); }
+  return m;
+}
+// a monkey on one of the playing-piece rides (x, y = where the ride touches the ground)
+function sceneRider(g, x, y, s, face, ride, color, o = {}) {
+  const m = el("g", { transform: `translate(${x} ${y - 122 * s}) rotate(${o.rot || 0}) scale(${(o.flip ? -1 : 1) * s} ${s})` }, g);
+  const R = RIDES[ride];
+  if (R.back) R.back(m, color);
+  const L = drawBody(m, FACES[face], "none");
+  drawMonkey(m, FACES[face]);
+  R.front(m, color);
+  ["armL", "armR", "legL", "legR"].forEach((k, i) => L[k].setAttribute("transform", `rotate(${R.pose[i]})`));
+  if (R.hideLegs) { L.legL.setAttribute("display", "none"); L.legR.setAttribute("display", "none"); }
+  return m;
+}
+// where a scene monkey's hand ends up (side: 1 = its right-hand side of the picture, -1 = left), for things it holds
+const handAt = (x, y, s, side, deg) => {
+  const a = deg * Math.PI / 180, vx = 14 * side, vy = 28;
+  return [x + s * (20 * side + vx * Math.cos(a) - vy * Math.sin(a)), y - 112 * s + s * (46 + vx * Math.sin(a) + vy * Math.cos(a))];
+};
+const BG = {
+  sky(g, top = "#aee3fb", ground = "#8bc34a", gy = 62) {
+    el("rect", { x: -200, y: -125, width: 400, height: 250, fill: top }, g);
+    el("circle", { cx: 158, cy: -88, r: 22, fill: "#fff59d" }, g);
+    [[-130, -84], [30, -98]].forEach(([x, y]) => [0, 18, 34].forEach((d, i) => el("ellipse", { cx: x + d, cy: y - (i === 1 ? 7 : 0), rx: 20, ry: 12, fill: "#fff", opacity: .9 }, g)));
+    el("path", { d: `M -200 ${gy} Q -100 ${gy - 12} 0 ${gy} T 200 ${gy} V 125 H -200 Z`, fill: ground }, g);
+  },
+  room(g, wall = "#ffe0b2", floor = "#c9975b", gy = 62) {
+    el("rect", { x: -200, y: -125, width: 400, height: 250, fill: wall }, g);
+    for (let x = -200; x < 200; x += 40) el("rect", { x, y: -125, width: 20, height: 250, fill: "rgba(255,255,255,.28)" }, g);
+    el("rect", { x: -200, y: gy, width: 400, height: 125 - gy, fill: floor }, g);
+    el("rect", { x: -200, y: gy, width: 400, height: 5, fill: "rgba(0,0,0,.18)" }, g);
+  },
+  night(g, ground = "#33691e") {
+    el("rect", { x: -200, y: -125, width: 400, height: 250, fill: "#27356b" }, g);
+    for (let i = 0; i < 26; i++) el("circle", { cx: -195 + (i * 97) % 390, cy: -120 + (i * 53) % 150, r: 1 + i % 3 * .6, fill: "#fff", opacity: .85 }, g);
+    el("circle", { cx: 150, cy: -86, r: 20, fill: "#fff9c4" }, g);
+    el("circle", { cx: 141, cy: -91, r: 18, fill: "#27356b" }, g);
+    el("path", { d: "M -200 62 Q -100 50 0 62 T 200 62 V 125 H -200 Z", fill: ground }, g);
+  }
+};
+const shelf = (g, x, y, w) => { sp("rect", { x, y, width: w, height: 6, rx: 2, fill: "#8d5524" }, g); };
+const bubble = (g, x, y, text, size = 15) => {
+  const w = text.length * size * .62 + 18;
+  sp("rect", { x: x - w / 2, y: y - size, width: w, height: size * 1.7, rx: size * .8, fill: "#fff" }, g);
+  txt(g, x, y + size * .25, text, size, "#3b2a1a");
+};
+const SCENES = {
+  farm(g) {
+    BG.sky(g);
+    icon("barn", -120, 10, 150, g);
+    decor("palm", 150, 0, 110, g);
+    for (let i = 0; i < 5; i++) el("path", { d: `M ${-40 + i * 46} 124 q 10 -34 22 0`, fill: "none", stroke: "#558b2f", "stroke-width": 5, "stroke-linecap": "round" }, g);
+    sceneMonkey(g, 10, 108, .52, 5, [150, -150, 0, 0], { hat: "straw" });
+    icon("bunch", 12, 8, 62, g);
+    sceneMonkey(g, 96, 112, .46, 0, [40, -70, 10, -10]);
+    icon("banana", 130, 78, 40, g);
+    [[-30, 108], [-10, 114], [56, 116]].forEach(([x, y]) => icon("banana", x, y, 26, g));
+    bubble(g, 96, -40, "Fresh bananas!", 13);
+  },
+  rink(g) {
+    BG.sky(g, "#d9f1ff", "#e8f8ff");
+    el("ellipse", { cx: 0, cy: 96, rx: 180, ry: 30, fill: "#c5ecff", stroke: "#fff", "stroke-width": 4 }, g);
+    el("path", { d: "M -120 96 q 40 -14 90 2 M 20 104 q 50 -16 110 -4", fill: "none", stroke: "#fff", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+    [[-150, -60], [-40, -90], [90, -50], [160, 10], [-170, 20]].forEach(([x, y], i) => icon("snowflake", x, y, 26 + i % 2 * 10, g));
+    sceneMonkey(g, -80, 102, .52, 2, [95, -70, 30, -40], { rot: -12 });
+    sceneMonkey(g, 30, 106, .5, 5, [120, -120, -30, 35], { rot: 14, kind: "girl", color: "#ec407a" });
+    sceneMonkey(g, 130, 112, .44, 7, [140, -140, 60, -60], { rot: 70 });
+    icon("skate", -96, 104, 30, g); icon("skate", 44, 108, 30, g);
+    [[112, 60], [146, 52], [128, 40]].forEach(([x, y]) => el("path", { d: STAR, fill: "#ffeb3b", stroke: OL, "stroke-width": .8, transform: `translate(${x} ${y}) scale(1.4)` }, g));
+  },
+  water(g) {
+    BG.sky(g, "#aee3fb", "#4fc3f7", 50);
+    icon("slide", -110, 0, 190, g);
+    sceneMonkey(g, -70, 40, .42, 5, [150, -150, 30, -30], { rot: 35 });
+    sceneMonkey(g, 60, 128, .5, 0, [150, -150, 0, 0], { sit: true });
+    sceneMonkey(g, 140, 132, .42, 2, [100, -150, 0, 0], { sit: true, hat: "glasses" });
+    for (let r = 0; r < 3; r++) { let d = `M -210 ${78 + r * 18}`; for (let i = 0; i < 12; i++) d += " q 9 -9 18 0 q 9 9 18 0";
+      el("path", { d: d + " V 130 H -210 Z", fill: ["#29b6f6", "#03a9f4", "#0288d1"][r], stroke: "#e1f5fe", "stroke-width": 2 }, g); }
+    [[20, 40], [96, 30], [-10, 62], [110, 60]].forEach(([x, y], i) => icon("drops", x, y, 30 + i % 2 * 8, g));
+    bubble(g, 100, -60, "Wheee!", 15);
+  },
+  bank(g) {
+    BG.sky(g);
+    icon("bank", -10, -6, 200, g);
+    sceneMonkey(g, -130, 112, .5, 1, [0, -70, 8, -8], { hat: "top" });
+    icon("moneybag", -98, 74, 46, g);
+    sceneMonkey(g, 130, 112, .5, 5, [150, -150, 0, 0]);
+    icon("cash", 130, 6, 50, g);
+    [[70, 104], [88, 110], [-60, 108], [50, 114]].forEach(([x, y]) => icon("coin", x, y, 24, g));
+  },
+  hotel(g) {
+    BG.room(g, "#3f4f8c", "#6d4c41");
+    sp("rect", { x: 90, y: -100, width: 80, height: 70, rx: 6, fill: "#1a237e", "stroke-width": 4 }, g);
+    el("circle", { cx: 140, cy: -74, r: 13, fill: "#fff9c4" }, g); el("circle", { cx: 134, cy: -78, r: 11, fill: "#1a237e" }, g);
+    el("path", { d: "M 130 -100 V -30 M 90 -65 H 170", stroke: OL, "stroke-width": 3 }, g);
+    icon("clock", -150, -70, 50, g);
+    sp("rect", { x: -150, y: 6, width: 26, height: 84, rx: 8, fill: "#8d5524" }, g);
+    sp("rect", { x: -130, y: 50, width: 250, height: 40, rx: 6, fill: "#fafafa" }, g);
+    sp("ellipse", { cx: -92, cy: 44, rx: 34, ry: 14, fill: "#fff" }, g);
+    drawMonkey(sub(g, -90, 22, .62), FACES[3]);
+    sp("path", { d: "M -56 40 Q 20 14 120 44 L 120 84 L -56 84 Z", fill: "#ef5350" }, g);
+    el("path", { d: "M -40 52 q 12 -8 24 0 M 0 50 q 12 -8 24 0 M 44 52 q 12 -8 24 0 M 84 56 q 10 -6 20 0", fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: .7 }, g);
+    sp("rect", { x: 112, y: 30, width: 14, height: 62, rx: 5, fill: "#8d5524" }, g);
+    icon("zzz", -40, -30, 60, g); icon("zzz", 10, -64, 40, g);
+    sceneMonkey(g, 160, 116, .42, 0, [0, -150, 0, 0], { kind: "boy", color: "#e53935" });
+    bubble(g, 128, -8, "Shhh…", 13);
+  },
+  race(g) {
+    BG.sky(g, "#aee3fb", "#7cb342", 30);
+    el("path", { d: "M -200 44 H 200 V 125 H -200 Z", fill: "#616161" }, g);
+    for (let x = -190; x < 200; x += 50) el("rect", { x, y: 80, width: 28, height: 5, fill: "#fff" }, g);
+    for (let x = -200; x < 200; x += 16) el("rect", { x, y: 38, width: 8, height: 8, fill: (x / 16) % 2 ? "#e53935" : "#fff" }, g);
+    icon("flag", 168, -8, 70, g);
+    sceneMonkey(g, 150, 46, .3, 5, [150, -150, 0, 0]);
+    sceneRider(g, 40, 78, .5, 0, "car", "#e53935");
+    sceneRider(g, -70, 120, .62, 2, "car", "#1e88e5");
+    [[-10, 56], [-20, 66], [-150, 96], [-160, 108], [-146, 84]].forEach(([x, y]) => el("path", { d: `M ${x} ${y} h -34`, stroke: "#fff", "stroke-width": 4, "stroke-linecap": "round", opacity: .85 }, g));
+    [[-128, 116], [-12, 76]].forEach(([x, y]) => [0, 1, 2].forEach(i => el("circle", { cx: x - i * 13, cy: y - i * 3, r: 7 + i * 3, fill: "#eceff1", opacity: .8 - i * .2 }, g)));
+    bubble(g, -70, -60, "VROOOM!", 16);
+  },
+  books(g) {
+    BG.room(g, "#ffe0b2", "#a1887f");
+    [-96, -50, -4].forEach(y => {
+      shelf(g, -196, y + 34, 250);
+      for (let i = 0, x = -190; x < 44; i++) { const w = 10 + (i * 7) % 9, h = 24 + (i * 5) % 12;
+        sp("rect", { x, y: y + 34 - h, width: w, height: h, rx: 1.5, fill: ["#ef5350", "#42a5f5", "#66bb6a", "#ffca28", "#ab47bc", "#ff7043"][(i + (y + 96) / 46) % 6] }, g); x += w + 1; }
+    });
+    sceneMonkey(g, -130, 112, .46, 4, [0, -150, 0, 0]);
+    sp("rect", { x: 56, y: 92, width: 108, height: 26, rx: 12, fill: "#7e57c2" }, g);
+    sceneMonkey(g, 110, 110, .56, 1, [-50, 50, 0, 0], { hat: "glasses", sit: true });
+    icon("books", 110, 92, 46, g);
+    bubble(g, 120, -64, "Once upon a banana…", 11);
+  },
+  bday(g) {
+    BG.room(g, "#f8bbd0", "#ce93d8");
+    for (let i = 0; i < 9; i++) sp("path", { d: `M ${-190 + i * 46} -118 l 14 24 l 14 -24 Z`, fill: ["#ffca28", "#42a5f5", "#ef5350", "#66bb6a"][i % 4] }, g);
+    [[-160, -30, 60], [-120, -50, 46], [160, -34, 60], [118, -54, 46]].forEach(([x, y, z]) => icon("balloon", x, y, z, g));
+    sp("rect", { x: -70, y: 50, width: 140, height: 12, rx: 4, fill: "#8d5524" }, g);
+    sp("rect", { x: -56, y: 62, width: 10, height: 50, fill: "#8d5524" }, g); sp("rect", { x: 46, y: 62, width: 10, height: 50, fill: "#8d5524" }, g);
+    icon("cake", 0, 6, 100, g);
+    sceneMonkey(g, -118, 114, .5, 5, [150, -150, 0, 0], { hat: "party", kind: "girl", color: "#ab47bc" });
+    sceneMonkey(g, 118, 114, .5, 0, [150, -60, 0, 0], { hat: "party", hatColor: "#42a5f5" });
+    icon("gift", 84, 62, 40, g);
+    for (let i = 0; i < 30; i++) el("rect", { x: -190 + (i * 67) % 380, y: -90 + (i * 41) % 180, width: 6, height: 3, fill: ["#ffca28", "#42a5f5", "#ef5350", "#66bb6a", "#fff"][i % 5], transform: `rotate(${i * 40} ${-190 + (i * 67) % 380} ${-90 + (i * 41) % 180})` }, g);
+  },
+  camp(g) {
+    BG.night(g);
+    icon("tent", -110, 14, 170, g);
+    decor("tree", 170, -6, 90, g);
+    icon("fire", 30, 84, 64, g);
+    el("circle", { cx: 30, cy: 86, r: 60, fill: "#ffb300", opacity: .16 }, g);
+    sceneMonkey(g, -40, 118, .44, 5, [0, -55, 0, 0], { sit: true });
+    sceneMonkey(g, 110, 118, .44, 2, [55, 0, 0, 0], { sit: true });
+    [[-17, 90, 22, 70], [86, 90, 44, 70]].forEach(([x1, y1, x2, y2]) => { el("path", { d: `M ${x1} ${y1} L ${x2} ${y2}`, stroke: "#8d6e63", "stroke-width": 3, "stroke-linecap": "round" }, g);
+      sp("rect", { x: x2 - 5, y: y2 - 5, width: 10, height: 9, rx: 3, fill: "#fff" }, g); });
+    sp("path", { d: "M -70 116 h 60 M 80 116 h 60", stroke: "#6d4c41", "stroke-width": 9 }, g);
+    icon("note", 150, 30, 26, g);
+  },
+  inspector(g) {
+    BG.sky(g);
+    sp("rect", { x: -196, y: -40, width: 110, height: 110, fill: "#eceff1" }, g);
+    sp("rect", { x: -186, y: -74, width: 90, height: 34, rx: 4, fill: "#ef5350" }, g); txt(g, -141, -52, "FRUIT CHECK", 11, "#fff");
+    sceneMonkey(g, -40, 114, .6, 1, [0, -80, 0, 0], { hat: "cap", kind: "boy", color: "#1e88e5" });
+    icon("magnifier", 16, 36, 76, g);
+    icon("clipboard", -84, 80, 44, g);
+    sceneMonkey(g, 120, 114, .52, 7, [-30, 30, 8, -8]);
+    icon("bunch", 152, 86, 44, g);
+    [[86, 34], [92, 46]].forEach(([x, y]) => icon("drops", x, y, 20, g));
+    bubble(g, 110, -30, "Uh oh!", 15);
+  },
+  fire(g) {
+    BG.sky(g);
+    icon("firetruck", -100, 30, 180, g);
+    sp("rect", { x: 120, y: -20, width: 70, height: 90, fill: "#bcaaa4" }, g);
+    sp("path", { d: "M 112 -20 L 155 -52 L 198 -20 Z", fill: "#8d6e63" }, g);
+    icon("fire", 150, -44, 50, g); icon("fire", 176, 0, 36, g);
+    sceneMonkey(g, 20, 114, .52, 4, [-60, -60, 6, -6], { hat: "helmet" });
+    el("path", { d: "M -50 100 Q -10 120 30 80 L 46 74", fill: "none", stroke: "#f9a825", "stroke-width": 7, "stroke-linecap": "round" }, g);
+    el("path", { d: "M 50 72 Q 100 10 146 -30", fill: "none", stroke: "#4fc3f7", "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "3 13" }, g);
+    el("path", { d: "M 50 76 Q 104 24 150 -14", fill: "none", stroke: "#b3e5fc", "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": "2 12" }, g);
+    icon("banana", 150, 92, 30, g);
+    bubble(g, 30, -40, "Save the bananas!", 12);
+  },
+  baseball(g) {
+    BG.sky(g);
+    sp("path", { d: "M -60 110 L 0 86 L 60 110 L 0 124 Z", fill: "#d7b98a" }, g);
+    sceneMonkey(g, -110, 112, .56, 4, [-110, -130, 10, -14], { hat: "cap" });
+    el("path", { d: "M -92 46 L -40 -16", stroke: OL, "stroke-width": 11, "stroke-linecap": "round" }, g);
+    el("path", { d: "M -92 46 L -40 -16", stroke: "#d7a86e", "stroke-width": 7, "stroke-linecap": "round" }, g);
+    icon("baseball", 40, -60, 40, g);
+    el("path", { d: "M -30 -20 Q 0 -50 24 -56", fill: "none", stroke: "#fff", "stroke-width": 4, "stroke-dasharray": "3 9", "stroke-linecap": "round" }, g);
+    sceneMonkey(g, 130, 112, .5, 6, [0, -150, 0, 0]);
+    sp("ellipse", { cx: 142, cy: 26, rx: 14, ry: 16, fill: "#8d5524" }, g);
+    bubble(g, -100, -70, "CRACK!", 16);
+    icon("trophy", 190 - 30, 96, 34, g);
+  },
+  gift(g) {
+    BG.room(g, "#e1bee7", "#b39ddb");
+    [-70, -10].forEach((y, r) => { shelf(g, -196, y + 30, 392);
+      [-170, -110, -50, 10, 70, 130, 176].forEach((x, i) => icon(["gift", "bow", "heart", "balloon", "gift", "sparkle", "bow"][(i + r * 3) % 7], x, y + 8, 38, g)); });
+    sp("rect", { x: 70, y: 40, width: 90, height: 74, rx: 6, fill: "#ef5350" }, g);
+    sp("rect", { x: 108, y: 40, width: 14, height: 74, fill: "#ffeb3b" }, g);
+    drawMonkey(sub(g, 115, 22, .5), FACES[0]);
+    sp("path", { d: "M 62 40 L 80 20 L 96 40 Z M 134 40 L 150 20 L 168 40 Z", fill: "#e53935" }, g);
+    sceneMonkey(g, -80, 114, .56, 5, [-60, -60, 0, 0], { kind: "girl", color: "#26c6da" });
+    icon("gift", -40, 58, 60, g);
+    bubble(g, 120, -50 + 30, "Surprise!", 13);
+  },
+  smoothie(g) {
+    BG.room(g, "#fff9c4", "#ffcc80");
+    sp("rect", { x: -196, y: -110, width: 150, height: 44, rx: 6, fill: "#ec407a" }, g); txt(g, -121, -82, "SMOOTHIES", 17, "#fff");
+    sceneMonkey(g, -60, 46, .54, 5, [0, -80, 0, 0], { hat: "cap" });
+    sp("rect", { x: -200, y: 40, width: 260, height: 85, fill: "#8d5524" }, g);
+    sp("rect", { x: -200, y: 32, width: 268, height: 12, rx: 4, fill: "#d7a86e" }, g);
+    icon("smoothie", -150, 4, 60, g); icon("smoothie", -110, 8, 50, g); icon("strawberry", 30, 18, 30, g); icon("banana", -6, 22, 34, g);
+    icon("smoothie", 4, -4 + 30 - 44, 44, g);
+    sceneMonkey(g, 130, 116, .54, 2, [70, 0, 0, 0]);
+    icon("smoothie", 96, 44, 54, g);
+    bubble(g, 136, -50, "Slurrrp!", 14);
+  },
+  zooA(g) {
+    BG.sky(g);
+    icon("giraffe", -90, -10, 220, g);
+    decor("elephant", 150, 40, 100, g);
+    for (let x = -196; x < 200; x += 28) { sp("rect", { x, y: 70, width: 7, height: 42, rx: 2, fill: "#a1683a" }, g); }
+    sp("rect", { x: -200, y: 80, width: 400, height: 6, fill: "#a1683a" }, g); sp("rect", { x: -200, y: 98, width: 400, height: 6, fill: "#a1683a" }, g);
+    sceneMonkey(g, 20, 122, .5, 0, [150, 0, 0, 0]);
+    icon("banana", 6, 30, 34, g);
+    sceneMonkey(g, 84, 122, .4, 5, [0, -150, 0, 0], { kind: "girl", color: "#ec407a" });
+    icon("balloon", 100, 20, 40, g);
+  },
+  food(g) {
+    BG.room(g, "#c8e6c9", "#a5d6a7");
+    sp("rect", { x: -150, y: -112, width: 300, height: 40, rx: 8, fill: "#43a047" }, g); txt(g, 0, -84, "FOOD DRIVE", 22, "#fff");
+    icon("heart", -176, -92, 30, g); icon("heart", 176, -92, 30, g);
+    sp("rect", { x: -50, y: 50, width: 100, height: 66, rx: 4, fill: "#d7a86e" }, g); icon("heart", 0, 84, 36, g);
+    [[-30, 36], [0, 30], [30, 36]].forEach(([x, y], i) => icon(["can", "banana", "can"][i], x, y, 34, g));
+    sceneMonkey(g, -120, 116, .54, 5, [0, -70, 0, 0]);
+    icon("bunch", -78, 56, 44, g);
+    sceneMonkey(g, 124, 116, .54, 1, [80, -150, 0, 0]);
+    icon("can", 82, 62, 34, g);
+    bubble(g, 124, -40, "Thank you!", 13);
+  },
+  train(g) {
+    BG.sky(g);
+    sp("rect", { x: -200, y: 86, width: 400, height: 7, fill: "#78909c" }, g);
+    for (let x = -196; x < 200; x += 26) sp("rect", { x, y: 92, width: 12, height: 9, fill: "#8d6e63" }, g);
+    icon("train", -70, 14, 230, g);
+    [[-128, -86, 16], [-150, -108, 22], [-180, -118, 16]].forEach(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: "#fff", opacity: .9 }, g));
+    sp("rect", { x: 96, y: -60, width: 96, height: 30, rx: 6, fill: "#5d4037" }, g); txt(g, 144, -40, "STATION", 14, "#fff");
+    el("path", { d: "M 144 -30 V 70", stroke: OL, "stroke-width": 5 }, g);
+    sceneMonkey(g, 96, 120, .5, 1, [0, -150, 0, 0], { hat: "cap", kind: "boy", color: "#1e88e5" });
+    icon("ticket", 110, 34, 36, g);
+    sceneMonkey(g, 164, 120, .44, 2, [150, 0, 0, 0]);
+    icon("backpack", 180, 90, 34, g);
+    bubble(g, -10, -84, "CHOO CHOO!", 15);
+  },
+  school(g) {
+    BG.room(g, "#fff3e0", "#bcaaa4");
+    sp("rect", { x: -180, y: -104, width: 210, height: 110, rx: 4, fill: "#2e7d32", stroke: "#8d5524", "stroke-width": 7 }, g);
+    txt(g, -120, -60, "A B C", 26, "#fff"); txt(g, -76, -18, "1 + 1 = 🍌🍌", 19, "#fff9c4");
+    sceneMonkey(g, 66, 112, .56, 3, [100, 0, 0, 0], { hat: "glasses", kind: "girl", color: "#ab47bc" });
+    el("path", { d: "M 34 50 L -30 -6", stroke: "#8d5524", "stroke-width": 4, "stroke-linecap": "round" }, g);
+    [-150, -70].forEach((x, i) => { sceneMonkey(g, x + 20, 104, .36, [0, 6][i], [i ? 150 : 0, -30, 0, 0], { sit: true });
+      sp("rect", { x: x - 16, y: 84, width: 72, height: 8, rx: 3, fill: "#d7a86e" }, g); sp("rect", { x: x - 8, y: 92, width: 6, height: 28, fill: "#8d6e63" }, g); sp("rect", { x: x + 42, y: 92, width: 6, height: 28, fill: "#8d6e63" }, g);
+      icon("pencil", x + 44, 74, 22, g); });
+    icon("backpack", 150, 92, 48, g);
+    icon("books", 164, 40, 40, g);
+  },
+  barber(g) {
+    BG.room(g, "#e1f5fe", "#90a4ae");
+    for (let x = -200; x < 200; x += 30) for (let y = 66; y < 125; y += 30) el("rect", { x: x + ((y - 66) / 30 % 2) * 15, y, width: 15, height: 15, fill: "rgba(255,255,255,.35)" }, g);
+    icon("barberpole", -168, -20, 110, g);
+    sp("rect", { x: 70, y: -100, width: 110, height: 90, rx: 10, fill: "#b3e5fc", "stroke-width": 5 }, g);
+    el("path", { d: "M 86 -30 L 126 -90 M 110 -22 L 160 -92", stroke: "#fff", "stroke-width": 5, opacity: .7 }, g);
+    sp("rect", { x: -64, y: 96, width: 12, height: 22, fill: "#78909c" }, g); sp("rect", { x: -90, y: 114, width: 64, height: 8, rx: 4, fill: "#546e7a" }, g);
+    sp("rect", { x: -100, y: 18, width: 16, height: 70, rx: 6, fill: "#e53935" }, g);
+    const sitter = sceneMonkey(g, -58, 80, .5, 7, [0, 0, 0, 0], { sit: true });
+    el("path", { d: "M -30 -30 L -44 -64 L -22 -40 L -18 -70 L -6 -42 L 4 -74 L 10 -42 L 24 -68 L 22 -38 L 42 -58 L 30 -28 Z", fill: FACES[7].fur }, sitter);
+    sp("path", { d: "M -82 54 Q -58 40 -34 54 L -16 104 L -100 104 Z", fill: "#fff" }, g);
+    sp("rect", { x: -98, y: 84, width: 80, height: 14, rx: 6, fill: "#e53935" }, g);
+    sceneMonkey(g, 36, 116, .56, 4, [70, -150 + 40, 0, 0]);
+    icon("scissors", 4, 22, 44, g);
+    [[-110, 112], [-10, 118], [-30, 108], [70, 120]].forEach(([x, y]) => el("path", { d: `M ${x} ${y} q 5 -8 10 0 q 4 6 8 -2`, fill: "none", stroke: FACES[7].fur, "stroke-width": 3, "stroke-linecap": "round" }, g));
+    bubble(g, 40, -70 + 16, "Snip snip!", 13);
+  },
+  play(g) {
+    BG.sky(g);
+    icon("slide", -110, 14, 180, g);
+    sceneMonkey(g, -76, 52, .4, 5, [150, -150, 30, -30], { rot: 35 });
+    el("path", { d: "M 30 110 L 60 -70 L 160 -70 L 190 110", fill: "none", stroke: "#e53935", "stroke-width": 8, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+    el("path", { d: "M 92 -70 L 70 50 M 124 -70 L 106 56", stroke: "#8d6e63", "stroke-width": 3 }, g);
+    sceneMonkey(g, 86, 100, .42, 0, [150, -150, -40, -50], { rot: -14 });
+    sp("rect", { x: 62, y: 50, width: 52, height: 7, rx: 3, fill: "#5d4037", transform: "rotate(8 88 53)" }, g);
+    icon("balloon", 170, -20 + 60, 40, g);
+    sceneMonkey(g, -160 + 330, 118, .34, 2, [0, -150, 0, 0]);
+    icon("soccer", -20, 104, 30, g);
+    bubble(g, 110, -100, "Higher!", 13);
+  },
+  surplus(g) {
+    BG.sky(g, "#ffe0b2", "#bcaaa4");
+    icon("boxes", -70, 40, 190, g);
+    icon("boxes", 110, 66, 110, g);
+    sceneMonkey(g, -70, -18, .46, 5, [150, -150, 10, -10]);
+    icon("bunch", -70, -96 - 6, 50, g);
+    sceneMonkey(g, 40, 120, .5, 0, [-70, -70, 6, -6]);
+    sp("rect", { x: 58, y: 62, width: 44, height: 40, rx: 3, fill: "#d7a86e" }, g); icon("banana", 80, 82, 30, g);
+    sp("rect", { x: 110, y: -100, width: 84, height: 58, rx: 8, fill: "#ffeb3b", transform: "rotate(8 152 -70)" }, g);
+    txt(g, 152, -76, "2 FOR", 17, "#c62828"); txt(g, 152, -54, "1 ROLL!", 17, "#c62828");
+    icon("tag", 176, 0, 34, g);
+  },
+  soccer(g) {
+    BG.sky(g);
+    for (let i = 0; i < 6; i++) el("rect", { x: -200 + i * 70, y: 52, width: 35, height: 80, fill: "rgba(255,255,255,.1)" }, g);
+    sp("path", { d: "M 96 100 V -10 H 196 V 100", fill: "none", stroke: "#fff", "stroke-width": 7 }, g);
+    for (let x = 108; x < 196; x += 12) el("path", { d: `M ${x} -8 V 100`, stroke: "#fff", "stroke-width": 1.4, opacity: .8 }, g);
+    for (let y = 4; y < 100; y += 12) el("path", { d: `M 98 ${y} H 196`, stroke: "#fff", "stroke-width": 1.4, opacity: .8 }, g);
+    sceneMonkey(g, -110, 114, .56, 0, [80, -40, 10, -75]);
+    icon("soccer", 6, 30, 40, g);
+    el("path", { d: "M -66 96 Q -30 50 -10 38", fill: "none", stroke: "#fff", "stroke-width": 4, "stroke-dasharray": "3 9", "stroke-linecap": "round" }, g);
+    sceneMonkey(g, 96, 100, .48, 7, [150, -150, 30, -30], { rot: -55 });
+    icon("trophy", -176, 84, 44, g);
+    bubble(g, -60, -70, "GOOOAL!", 17);
+  },
+  grocery(g) {
+    BG.room(g, "#e8f5e9", "#cfd8dc");
+    [-96, -44].forEach((y, r) => { shelf(g, -196, y + 34, 392);
+      for (let i = 0; i < 9; i++) icon(["banana", "carrot", "can", "strawberry", "smoothie", "bunch"][(i + r * 2) % 6], -176 + i * 44, y + 14, 34, g); });
+    sp("rect", { x: -196, y: -124, width: 120, height: 26, rx: 6, fill: "#43a047" }, g); txt(g, -136, -105, "GROCERY", 15, "#fff");
+    sceneMonkey(g, -120, 116, .56, 5, [-60, -60, 14, -14], { kind: "girl", color: "#ff7043" });
+    icon("cart", -40, 76, 96, g);
+    [[-52, 48], [-34, 42], [-20, 50]].forEach(([x, y], i) => icon(["bunch", "carrot", "can"][i], x, y, 30, g));
+    icon("cart", 110, 80, 88, g);
+    drawMonkey(sub(g, 108, 40, .44), FACES[2]);
+    sceneMonkey(g, 176, 116, .4, 1, [150, 0, 0, 0]);
+    bubble(g, 110, -6 - 14, "Faster!", 13);
+  },
+  loss(g) {
+    BG.sky(g, "#b0bec5", "#9e9d7a");
+    for (let i = 0; i < 26; i++) { const x = -195 + (i * 61) % 390, y = -120 + (i * 37) % 170; el("path", { d: `M ${x} ${y} l -4 14`, stroke: "#eceff1", "stroke-width": 2.5, "stroke-linecap": "round", opacity: .8 }, g); }
+    sp("rect", { x: -90, y: 36, width: 150, height: 74, rx: 4, fill: "#a1683a" }, g);
+    sp("rect", { x: -100, y: 26, width: 170, height: 14, rx: 4, fill: "#d7a86e" }, g);
+    sp("rect", { x: -60, y: -90, width: 110, height: 66, rx: 6, fill: "#fff" }, g); el("path", { d: "M -5 -24 V 26", stroke: OL, "stroke-width": 4 }, g);
+    txt(g, -5, -62, "SALE", 20, "#c62828"); txt(g, -5, -36, "only $1", 17, "#c62828");
+    [[-60, 14], [-30, 10], [0, 14], [30, 12]].forEach(([x, y]) => icon("banana", x, y, 34, g));
+    icon("chartdown", 140, -50, 80, g);
+    sceneMonkey(g, 130, 116, .54, 3, [0, 0, 6, -6]);
+    icon("tear", 108, 52, 20, g); icon("tear", 152, 54, 20, g);
+    sceneMonkey(g, -150, 116, .44, 7, [-20, 20, 0, 0]);
+    bubble(g, 130, -4 - 6, "Sigh…", 13);
+  },
+  zooS(g) {
+    BG.sky(g, "#aee3fb", "#dce775");
+    decor("palm", -170, -10, 120, g); decor("palm", 180, 0, 100, g, true);
+    icon("zebra", -40, 10, 210, g);
+    decor("flamingo", 130, 60, 70, g);
+    decor("parrot", 96, -70, 50, g);
+    sceneMonkey(g, -130, 118, .5, 2, [-70, -110, 0, 0]);
+    sp("rect", { x: -112, y: 34, width: 34, height: 24, rx: 5, fill: "#455a64" }, g); sp("circle", { cx: -95, cy: 46, r: 8, fill: "#b3e5fc" }, g);
+    [[-70, 30], [-64, 44], [-72, 56]].forEach(([x, y]) => el("path", { d: `M ${x} ${y} l 12 ${(y - 44) * .4}`, stroke: "#ffeb3b", "stroke-width": 3, "stroke-linecap": "round" }, g));
+    bubble(g, -130, -50, "Say bananas!", 12);
+  }
+};
+// which scene goes with which space (Monkey Cannon and Monkey Business spaces show their cards instead)
+const SCENE_AT = ["farm", "rink", null, "water", "bank", "hotel", null, "race", null, "books", "bday", "camp", "inspector", "fire", "baseball", null, "gift",
+                  "bank", "smoothie", null, "zooA", "food", "train", null, "school", "bank", "barber", null, "play", "surplus", "soccer", "grocery", "loss", "zooS"];
+// Pops the picture card for a space up in the middle of the screen for ms, then puts it away.
+async function showScene(pos, ms) {
+  const key = SCENE_AT[pos], s = SPACES[pos];
+  if (FX_OFF || !key) return;
+  const cw = $("#board").clientWidth || 1000;
+  const size = Math.max(1.15, Math.min(2.75, 300 * 1400 / (428 * cw)));   // bigger on small screens so it's easy to see
+  const screen = el("g", { transform: hud() }, $("#fx"));
+  const g = el("g", {}, screen);
+  const card = el("g", { filter: "url(#shadow)" }, g);
+  el("rect", { x: -214, y: -152, width: 428, height: 336, rx: 24, fill: "#fffde7", stroke: "#8d5524", "stroke-width": 8 }, card);
+  const pic = el("g", { transform: "translate(0 -13)", "clip-path": "url(#sceneClip)" }, card);
+  try { SCENES[key](pic); } catch (e) {}
+  el("rect", { x: -200, y: -138, width: 400, height: 250, rx: 14, fill: "none", stroke: "#8d5524", "stroke-width": 3 }, card);
+  el("text", { y: 146, "text-anchor": "middle", "font-family": "Luckiest Guy, Fredoka", "font-size": s.n.length > 22 ? 21 : 27, fill: "#e65100",
+               stroke: "#4e2a0e", "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" }, card, s.n.toUpperCase());
+  if (s.r) el("text", { y: 170, "text-anchor": "middle", "font-family": "Fredoka", "font-weight": 700, "font-size": 17, fill: "#5d3a17" }, card,
+              s.t === "shop" ? `Buys up to ${s.cap} bananas · $${s.price} each` : s.r);
+  SFX.scene();
+  const at = k => g.setAttribute("transform", `translate(700 480) rotate(${(1 - k) * -8}) scale(${size * k})`);
+  await animate(340, k => at(1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)));   // pop in with a little overshoot
+  await new Promise(r => setTimeout(r, ms));
+  await animate(240, k => { g.setAttribute("opacity", 1 - k); at(1 - k * .25); });
+  screen.remove();
+}
 // Monkey Cannon: the monkey is launched high over the board, spinning, and lands on the space the card names.
 async function cannonFly(p, to) {
   p.pos = to;
@@ -1529,9 +2250,13 @@ async function cannonFly(p, to) {
   p.bob.classList.remove("bob");
   p.g.parentNode.appendChild(p.g);
   const spins = (Math.sign(t.x - sx) || 1) * 720;
+  p.ring.setAttribute("display", "none"); p.shadow.setAttribute("display", "none");
+  puff(sx, sy); SFX.whoosh();
+  let lastStar = 0;
   await animate(Math.max(900, Math.min(1400, Math.hypot(t.x - sx, t.y - sy) * 1.6)), k => {
     const x = (1 - k) * (1 - k) * sx + 2 * (1 - k) * k * cx + k * k * t.x;
     const y = (1 - k) * (1 - k) * sy + 2 * (1 - k) * k * cy + k * k * t.y;
+    if (performance.now() - lastStar > 45) { lastStar = performance.now(); trailStar(x, y, p.color); }
     const s = 1 + Math.sin(k * Math.PI) * .7;
     setTok(p, x, y, s, s, spins * k);
     camTrack(p, x, y, CAM_W * (1 + Math.sin(k * Math.PI) * .35));   // pull back a little at the top of the arc
@@ -1539,8 +2264,9 @@ async function cannonFly(p, to) {
     pose(p, 150 + flail, -150 - flail, Math.sin(k * 45) * 40, -Math.sin(k * 45) * 40);
   });
   pose(p);
+  p.shadow.setAttribute("display", "inline");
   SFX.land();
-  dust(t.x, t.y + 18);
+  dust(t.x, t.y + 18); puff(t.x, t.y + 14, 5);
   await animate(160, k => { const sq = Math.sin(k * Math.PI) * .3; setTok(p, t.x, t.y, 1 + sq, 1 - sq, 0); });
   p.x = t.x; p.y = t.y; p.animating = false;
   if (tracking) camFollow = null;
@@ -1559,7 +2285,7 @@ function renderPlayers() {
     d.appendChild(miniToken(p.kind, p.color));
     const name = document.createElement("div");
     name.className = "pname";
-    name.innerHTML = `${p.name} <small>· space ${p.pos + 1}${p.human ? "" : " · computer"}</small>`;
+    name.innerHTML = `${p.name} <small>· ${(RIDES[rideOf(p.color)] || {}).name || "monkey"} · space ${p.pos + 1}${p.human ? "" : " · computer"}</small>`;
     d.appendChild(name);
     const st = document.createElement("div");
     st.className = "stats";
@@ -1629,7 +2355,7 @@ function netSend(msg, onlyId) {
   Object.entries(NET.conns).forEach(([id, c]) => { if ((!onlyId || id === onlyId) && c.open) try { c.send(msg); } catch (e) {} });
 }
 // the parts of the game state guests need (no screen objects)
-const NET_SKIP = new Set(["g", "bob", "body", "limbs", "x", "y", "animating", "remote", "resumeAt", "decks"]);
+const NET_SKIP = new Set(["g", "bob", "body", "limbs", "ring", "shadow", "x", "y", "animating", "remote", "resumeAt", "decks"]);
 let stateTimer = null;
 function netState() {
   if (NET.role !== "host" || !S || stateTimer) return;
@@ -1879,13 +2605,13 @@ function guestHandle(m) {
       break;
     case "win": {
       const w = S.players[m.seat];
-      if (w) { SFX.win(); $("#winTitle").textContent = m.seat === NET.mySeat ? "You win!" : `${w.name} wins!`;
-        $("#winBody").innerHTML = ""; const big = miniToken(w.kind, w.color, true); big.style.width = "120px"; big.style.height = "170px";
+      if (w) { SFX.win(); confetti(); $("#winTitle").textContent = m.seat === NET.mySeat ? "You win!" : `${w.name} wins!`;
+        $("#winBody").innerHTML = ""; const big = miniToken(w.kind, w.color, true); big.style.width = "170px"; big.style.height = "185px";
         $("#winBody").appendChild(big); $("#winBody").insertAdjacentHTML("beforeend", `<p>${m.seat === NET.mySeat ? "You" : w.name} spelled <b>MONKEY</b>!</p>`);
         $("#winner").hidden = false; }
       break;
     }
-    case "sfx": if (SFX[m.s]) SFX[m.s](); break;
+    case "sfx": if (SFX[m.s]) SFX[m.s](...(m.a || [])); break;
   }
 }
 // It's this guest's turn to choose: show the host's prompt with working buttons that report back.
@@ -1909,6 +2635,7 @@ async function guestFx(fx, a) {
     case "cannonFly": await cannonFly(P(a[0]), a[1]); break;
     case "fly": fly(a[0], a[1], a[2], a[3], a[4]); break;
     case "float": floatText(a[0], a[1], a[2]); break;
+    case "sparkle": sparkle(a[0], a[1], a[2]); break;
     case "react": react(P(a[0]), a[1]); break;
     case "spotlight": await spotlight(P(a[0])); break;
     case "camReset": await camReset(); break;
@@ -1918,7 +2645,7 @@ async function guestFx(fx, a) {
     case "dance": await monkeyDance(); break;
   }
 }
-const netSfx = name => netSend({ t: "sfx", s: name });
+const netSfx = (name, ...a) => netSend({ t: "sfx", s: name, a });
 
 // ---------- public lobby: play with strangers ----------
 // There's no game server: the first person to open the lobby quietly becomes its "keeper" (a fixed connection
@@ -2060,10 +2787,15 @@ function askCount(html, maxFn, initial, fmt) {
       const max = val(maxFn);
       n = Math.min(n, max);
       const a = actionBox();
-      a.innerHTML = `<p>${val(html)}</p><div class="count"><input type="range" min="0" max="${max}" value="${n}"><span></span></div>`;
+      // − and + buttons either side of the slider, for fine adjusting
+      a.innerHTML = `<p>${val(html)}</p><div class="count"><button class="step" title="One fewer">−</button>` +
+                    `<input type="range" min="0" max="${max}" value="${n}"><button class="step" title="One more">+</button><span></span></div>`;
       const r = a.querySelector("input"), s = a.querySelector(".count span");
-      const upd = () => { n = +r.value; s.textContent = fmt(n); };
+      const [minus, plus] = a.querySelectorAll(".step");
+      const upd = () => { n = +r.value; s.textContent = fmt(n); minus.disabled = n <= 0; plus.disabled = n >= max; };
       r.oninput = upd; upd();
+      minus.onclick = () => { r.value = Math.max(0, n - 1); upd(); };
+      plus.onclick = () => { r.value = Math.min(max, n + 1); upd(); };
       [["None", () => { r.value = 0; upd(); }], ["Max", () => { r.value = max; upd(); }]].forEach(([l, fn]) => {
         const b = document.createElement("button"); b.textContent = l; b.onclick = fn; a.appendChild(b);
       });
@@ -2235,8 +2967,9 @@ async function revealCard(kind, title, text, id) {
 function dieFace(g, kind, v, size) {
   g.innerHTML = "";
   const h = size / 2;
-  el("rect", { x: -h, y: -h, width: size, height: size, rx: size * .2, fill: kind === "move" ? "#fff" : "#ffeb3b",
+  el("rect", { x: -h, y: -h, width: size, height: size, rx: size * .2, fill: kind === "move" ? "url(#dieW)" : "url(#dieY)",
                stroke: "#3b2a1a", "stroke-width": size * .07 }, g);
+  el("path", { d: `M ${-h * .68} ${-h * .3} Q ${-h * .68} ${-h * .68} ${-h * .3} ${-h * .68}`, fill: "none", stroke: "#fff", "stroke-width": size * .06, "stroke-linecap": "round", opacity: .9 }, g);
   if (kind === "move") PIPS[v].forEach(([x, y]) => el("circle", { cx: x * size / 44, cy: y * size / 44, r: size * .095, fill: "#3b2a1a" }, g));
   else el("text", { y: size * .04, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Fredoka",
                     "font-weight": 700, "font-size": size * .45, fill: "#6d3f12" }, g, "$" + v);
@@ -2457,8 +3190,11 @@ async function spotlight(p) {
   here.forEach(q => { q.g.style.transition = "opacity .3s"; q.g.style.opacity = .2; });
   // during a turn the camera is already zoomed in: just slide over to the landing space and stay there
   const inTurn = camFollow === p && view[2] < FULL_VIEW[2];
+  ringPulse(spacePts[p.pos], BASE_R * SIZES[p.pos], p.color);
   await zoomTo(viewAround(spacePts[p.pos], inTurn ? view[2] : SIZES[p.pos] > 1.3 ? 560 : 440), inTurn ? 350 : 450);
-  await new Promise(r => setTimeout(r, p.human ? 1500 : Math.max(800, speed * 1.4)));
+  // a picture of monkeys doing what this space is about pops up while everyone reads it
+  if (SCENE_AT[p.pos]) await showScene(p.pos, p.human ? 2100 : Math.max(1200, speed * 2));
+  else await new Promise(r => setTimeout(r, p.human ? 1500 : Math.max(800, speed * 1.4)));
   if (!inTurn) await zoomTo(FULL_VIEW, 400);
   here.forEach(q => { q.g.style.opacity = 1; });
 }
@@ -2477,6 +3213,7 @@ async function buyFx(p, n, cost) {
 }
 async function sellFx(p, n, earned) {
   await fly("banana", tokAt(p), shopAt(p), n, { lift: 110 });
+  SFX.chaching(); netSfx("chaching");
   floatText(tokAt(p), `+$${earned}`, "#2e7d32");
   await fly("coin", shopAt(p), tokAt(p), Math.ceil(n / 2), { lift: 70 });
 }
@@ -2617,6 +3354,7 @@ function buyLetter(p, L) {
   p.money -= cost; p.letters[L] = price; p.boughtLetter = true; p.saleArmed = false;
   log(`buys the letter <b>${L}</b> for $${cost}${cost < price ? " (Letter Sale!)" : ""}.`, p);
   floatText(tokAt(p), `${L}!`, "#f9a825");
+  SFX.letter(); netSfx("letter"); sparkle(tokAt(p), 12);
   react(p, "Happy");
   checkWin(p); render();
 }
@@ -3026,29 +3764,46 @@ async function farmBuy(p) {
   if (you(p)) await ask("You're at the <b>Banana Farm</b>. Roll the Banana Die to set today's price.", [{ label: "🍌 Roll Banana Die", primary: true }]);
   else { status(`${p.name} is at the Banana Farm…`); await think(); }
   const price = await rollBananaFor(p, " — bananas would cost that much each", true);
-  // the Farm is a Bank too (one visit per Farm stop, here after the price is known): cash CDs, or save in a CD
-  // instead of buying pricey bananas
-  if (you(p)) {
-    const ready = p.cds.some(canCash);
-    const go = await ask(`Bananas cost <b>$${price}</b> each today.` + (price === 3 ? " That's pricey — you could save in a CD instead." : "") +
-                         (ready ? " You have a CD ready to cash!" : "") + " Buy bananas, or visit the Bank first?",
-      [{ label: "🍌 Buy bananas", value: false, primary: !ready }, { label: "🏦 Bank (CDs) first", value: true, primary: ready }]);
-    if (go) await humanBank(p, "the <b>Banana Farm</b> — it's a Bank too");
-  } else { await AI.bank(p); await AI.farmCD(p, price); }
-  let n;
-  if (you(p)) {
-    n = await askCount(() => `Bananas cost <b>$${price}</b> each today. How many will you buy? (You have $${p.money}.)` +
-                             (p.money < price * 3 ? "<br><small>Short on money? Borrow in the Loan box above.</small>" : ""),
-                       () => Math.floor(p.money / price), Math.floor(p.money / price), k => `${k} bananas · $${k * price}`);
-  } else {
-    if (!p.loan && p.money < price * 4) takeLoan(p, LOANS[1]);
-    n = AI.farmBuy(p, price, Math.floor(p.money / price)); await think();
-  }
-  if (n) await buyFx(p, n, n * price);
-  p.money -= n * price; p.bananas += n; p.buyPrice = price;
-  log(`rolls $${price} at the Banana Farm and buys ${n} banana${n === 1 ? "" : "s"}.`, p);
+  p.buyPrice = price;
   if (price === 1) react(p, "Happy");        // cheap bananas!
   else if (price === 3) react(p, badMood()); // pricey bananas
+  const buy = async n => {
+    if (n) await buyFx(p, n, n * price);
+    p.money -= n * price; p.bananas += n;
+    render();
+  };
+  // The Farm is a Bank too. Until you move on you can go back and forth as often as you like:
+  // buy bananas, cash or buy CDs, buy more bananas…
+  if (you(p)) {
+    let total = 0, first = true;
+    for (;;) {
+      const ready = p.cds.some(canCash);
+      const go = await ask(() => `🍌 <b>Banana Farm</b> — bananas cost <b>$${price}</b> each today. You have <b>$${p.money}</b> and ` +
+                                 `<b>${p.bananas}</b> banana${p.bananas === 1 ? "" : "s"}.` +
+                                 (first && price === 3 ? " That's pricey — you could save in a CD instead." : "") +
+                                 (ready ? " You have a CD ready to cash!" : "") +
+                                 " Buy bananas and use the Bank as often as you like, then move on." +
+                                 (p.money < price * 3 && !p.loan ? "<br><small>Short on money? Borrow in the Loan box.</small>" : ""),
+        [{ label: "🍌 Buy bananas", value: "buy", primary: first && !ready && p.money >= price, disabled: () => p.money < price },
+         { label: "🏦 Bank (CDs)", value: "bank", primary: first && ready },
+         { label: "✅ Done — move on", value: "done", primary: !first || (!ready && p.money < price) }]);
+      first = false;
+      if (go === "done") break;
+      if (go === "bank") { await humanBank(p, "the <b>Banana Farm</b> — it's a Bank too"); continue; }
+      const n = await askCount(() => `Bananas cost <b>$${price}</b> each today. How many will you buy? (You have $${p.money}.)`,
+                               () => Math.floor(p.money / price), Math.floor(p.money / price), k => `${k} banana${k === 1 ? "" : "s"} · $${k * price}`);
+      await buy(n);
+      total += n;
+      if (n) log(`buys ${n} banana${n === 1 ? "" : "s"} at the Banana Farm for $${price} each.`, p);
+    }
+    if (!total) log(`rolls $${price} at the Banana Farm and buys no bananas.`, p);
+  } else {
+    await AI.bank(p); await AI.farmCD(p, price);
+    if (!p.loan && p.money < price * 4) takeLoan(p, LOANS[1]);
+    const n = AI.farmBuy(p, price, Math.floor(p.money / price)); await think();
+    await buy(n);
+    log(`rolls $${price} at the Banana Farm and buys ${n} banana${n === 1 ? "" : "s"}.`, p);
+  }
   render();
 }
 
@@ -3077,6 +3832,13 @@ async function resolve(p, depth) {
     } else log("reaches the Banana Farm.", p);
     p.bananas = 0; p.needsBuy = true;
     await exactGift(p);   // a gift banana arrives after the old ones spoil
+    // everyone who lands on the Banana Farm collects $5
+    p.money += FARM_BONUS;
+    log(`collects $${FARM_BONUS} for reaching the Banana Farm.`, p);
+    floatText(tokAt(p), `+$${FARM_BONUS}`, "#2e7d32");
+    sparkle(tokAt(p));
+    await fly("coin", { x: spacePts[0].x, y: spacePts[0].y - 40 }, tokAt(p), FARM_BONUS, { lift: 70 });
+    render();
     // the Farm's Bank opens on the next turn, after the Banana Die is rolled — one bank visit per Farm stop
   } else if (s.t === "shop") {
     if (!p.bananas) { log(`lands on ${s.n} with no bananas to sell.`, p); return; }
@@ -3137,6 +3899,8 @@ async function resolve(p, depth) {
     if (pairs) { await buyFx(p, pairs * 2, pairs * r); if (r === 1) react(p, "Happy"); }
     p.money -= pairs * r; p.bananas += pairs * 2;
     log(pairs ? `buys ${pairs * 2} bananas at the Surplus for $${pairs * r}.` : `rolls $${r} at the Surplus and buys nothing.`, p);
+    // after shopping at the Surplus you roll the move die again and keep going (on your own turn)
+    if (S.players[S.turn] === p) p.rollAgain = true;
   } else if (s.k === "loss") {
     if (!p.bananas) { log("lands on Sell for Loss with no bananas.", p); return; }
     let sell;
@@ -3192,6 +3956,23 @@ function humanEnd(p) {
   });
 }
 
+// Roll the move die (offering a Roll Again card), hop that many spaces and do what the landing space says.
+async function rollAndMove(p, double) {
+  let roll = await rollMove();
+  const dest = previewDest(p.pos, roll * (double ? 2 : 1));
+  log(`rolls a ${roll}${double ? ` — doubled to ${roll * 2}!` : "."}`, p);
+  if (await offerCard(p, "roll", `You rolled <b>${roll}</b> → <b>${SPACES[dest].n}</b>. Roll again? (You must take the new roll.)`, AI.useDoOver(p, dest), "Move")) {
+    roll = await rollMove();
+    log(`rolls again and gets a ${roll}.`, p);
+  }
+  if (double) roll *= 2;
+  SFX.ride(rideOf(p.color)); netSfx("ride", rideOf(p.color));
+  const exact = await moveForward(p, roll);
+  p.exactLand = exact && isStop(p.pos);
+  await resolve(p, 0);
+  p.exactLand = false;
+}
+
 async function takeTurn(p) {
   if (S.resumeAt === "end") { S.resumeAt = null; render(); you(p); await humanEnd(p); return; }
   S.resumeAt = null;
@@ -3200,10 +3981,12 @@ async function takeTurn(p) {
   p.cardUsed = false;
   p.saleArmed = false;
   p.exactLand = false;
+  p.rollAgain = false;
   snapshot("start");
   render();
   if (!p.human || p.remote) status(`${p.name}'s turn…`);
   await camTurn(p);   // zoom in on this monkey for the whole turn
+  if (p.human && !p.remote) SFX.turn();
   if (p.needsBuy) { await farmBuy(p); p.needsBuy = false; }
   if (p.frozen) {
     // frozen by a Freeze! card: skip this move
@@ -3219,20 +4002,17 @@ async function takeTurn(p) {
     if (plan.stay) {
       log(`stays put on ${SPACES[p.pos].n}.`, p);
       await resolve(p, 0);
-    } else {
-      let roll = await rollMove();
-      const dest = previewDest(p.pos, roll * (plan.double ? 2 : 1));
-      log(`rolls a ${roll}${plan.double ? ` — doubled to ${roll * 2}!` : "."}`, p);
-      if (await offerCard(p, "roll", `You rolled <b>${roll}</b> → <b>${SPACES[dest].n}</b>. Roll again? (You must take the new roll.)`, AI.useDoOver(p, dest), "Move")) {
-        roll = await rollMove();
-        log(`rolls again and gets a ${roll}.`, p);
-      }
-      if (plan.double) roll *= 2;
-      const exact = await moveForward(p, roll);
-      p.exactLand = exact && isStop(p.pos);
-      await resolve(p, 0);
-      p.exactLand = false;
+    } else await rollAndMove(p, plan.double);
+    // Surplus Market: once you've rolled the Banana Die and shopped there, you roll again and keep moving
+    for (let extra = 0; p.rollAgain && !S.winner && extra < 4; extra++) {
+      p.rollAgain = false;
+      if (you(p)) await ask("📦 All done at the <b>Surplus Market</b> — you get to <b>roll again</b> and keep moving!", [{ label: "🎲 Roll again", primary: true }]);
+      else { status(`${p.name} rolls again from the Surplus Market…`); await think(); }
+      log("rolls again after the Surplus Market! 🎲", p);
+      await camTurn(p);
+      await rollAndMove(p, false);
     }
+    p.rollAgain = false;
   }
   if (!S.winner) {
     if (you(p)) await humanEnd(p);
@@ -3260,7 +4040,7 @@ async function play() {
   const w = S.winner;
   log(`spells <b>MONKEY</b> and wins! 🎉`, w);
   netSend({ t: "win", seat: seatOf(w) });
-  SFX.win();
+  SFX.win(); confetti();
   setTimeout(() => react(w, "Happy"), 900);
   S.players.filter(o => o !== w).forEach((o, i) => setTimeout(() => react(o, badMood()), 1700 + i * 500));
   unsaved = false;
@@ -3271,7 +4051,7 @@ async function play() {
   const body = $("#winBody");
   body.innerHTML = "";
   const big = miniToken(w.kind, w.color, true);
-  big.style.width = "120px"; big.style.height = "170px";
+  big.style.width = "170px"; big.style.height = "185px";
   body.appendChild(big);
   const p = document.createElement("p");
   p.innerHTML = `${mine ? "You" : w.name} spelled <b>MONKEY</b> in round ${S.round}!`;
@@ -3284,11 +4064,12 @@ let choice = { kind: "girl", color: PIECES[0][1] };
 function drawChoices() {
   const box = $("#pieceChoices");
   box.innerHTML = "";
-  PIECES.forEach(([kind, color, name]) => {
+  PIECES.forEach(([kind, color, name, ride]) => {
     const d = document.createElement("div");
     d.className = "piece" + (choice.color === color ? " sel" : "");
     d.appendChild(miniToken(kind, color, true));
-    d.appendChild(document.createTextNode(`${kind === "girl" ? "Girl" : "Boy"} · ${name}`));
+    d.appendChild(document.createTextNode(RIDES[ride].name));
+    d.title = `${kind === "girl" ? "Girl" : "Boy"} monkey · ${name} · ${RIDES[ride].name}`;
     d.onclick = () => { choice = { kind, color }; drawChoices(); };
     box.appendChild(d);
   });
@@ -3315,7 +4096,7 @@ const SAVE_KEY = "monkeyCannonSave";
 let lastSnap = null, unsaved = false;
 function snapshot(phase) {
   if (!S || S.winner || S.online || (TEST && !location.search.includes("savetest"))) return;
-  const skip = new Set(["g", "x", "y", "animating", "resumeAt"]);
+  const skip = new Set(["g", "bob", "body", "limbs", "ring", "shadow", "x", "y", "animating", "resumeAt"]);
   lastSnap = { version: 1, phase, savedAt: Date.now(), state: JSON.parse(JSON.stringify(S, (k, v) => skip.has(k) ? undefined : v)),
                log: $("#log").innerHTML };
   unsaved = true;
@@ -3541,6 +4322,7 @@ tween = netFx("tween", tween, (p, tx, ty, ms) => [seatOf(p), tx, ty, ms, p.x, p.
 cannonFly = netFx("cannonFly", cannonFly, (p, to) => [seatOf(p), to]);
 fly = netFx("fly", fly);
 floatText = netFx("float", floatText);
+sparkle = netFx("sparkle", sparkle);
 react = netFx("react", react, (p, mood) => [seatOf(p), mood]);
 spotlight = netFx("spotlight", spotlight, p => [seatOf(p)]);
 camReset = netFx("camReset", camReset, () => []);
