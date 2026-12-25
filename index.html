@@ -2762,9 +2762,19 @@ function renderPublic() {
 // redraws (refreshPrompt) when your money changes — e.g. after a loan.
 let refreshPrompt = null;
 const val = v => typeof v === "function" ? v() : v;
+// Who a new prompt belongs to: the player just asked, otherwise whoever's turn it is. status() clears promptOwner after
+// every tap, so each prompt keeps its own owner; follow-up questions then stay on that player's device, not the host's.
+const askedPlayer = () => promptOwner || S.players[S.turn];
 function ask(html, options) {
+  const owner = askedPlayer();
+  // their player left the game partway through: answer with the main button instead of asking the host
+  if (!owner.human) {
+    const open = options.filter(o => !val(o.disabled));
+    return Promise.resolve((open.find(o => o.primary) || open[0]).value);
+  }
   return new Promise(res => {
     const drawAsk = () => {
+      promptOwner = owner;
       const a = actionBox();
       a.innerHTML = `<p>${val(html)}</p>`;
       options.forEach(o => {
@@ -2781,9 +2791,12 @@ function ask(html, options) {
   });
 }
 function askCount(html, maxFn, initial, fmt) {
+  const owner = askedPlayer();
+  if (!owner.human) return Promise.resolve(Math.min(initial, val(maxFn)));
   return new Promise(res => {
     let n = initial;
     const drawCount = () => {
+      promptOwner = owner;
       const max = val(maxFn);
       n = Math.min(n, max);
       const a = actionBox();
@@ -3393,8 +3406,10 @@ function cashAtBank(p) {
 }
 // Human at a Bank: cash CDs for full value and/or buy new ones (CDs are only bought or cashed at a Bank).
 function humanBank(p, where = "a <b>Bank</b>") {
+  if (!p.human) return Promise.resolve();
   return new Promise(res => {
     const drawBank = () => {
+      promptOwner = p;
       const a = actionBox();
       a.innerHTML = `<p>🏦 You're at ${where}. Cash your CDs for their full value, or buy new ones.</p>`;
       const sec = t => { const d = document.createElement("div"); d.className = "sec"; d.textContent = t; a.appendChild(d); };
@@ -3916,6 +3931,7 @@ async function resolve(p, depth) {
 function humanEnd(p) {
   return new Promise(res => {
     const drawEnd = () => {
+      promptOwner = p;
       const a = actionBox();
       a.innerHTML = "";
       // big pulsing End turn button first, so it's never hidden below the letter buttons
