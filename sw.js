@@ -1,7 +1,7 @@
 ﻿// Monkey Cannon offline support. The game page is fetched fresh when online (so updates arrive) and served
 // from the saved copy when offline; icons and fonts are saved the first time they load.
 // publish.ps1 bumps VERSION on every publish so old saved copies are replaced.
-const VERSION = "20261113-152611";
+const VERSION = "20261225-081044";
 const CACHE = "monkey-cannon-" + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
               "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"];
@@ -17,6 +17,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (req.url.includes("/audio/")) return;   // narration streams from the network (offline, the video shows captions only)
   if (req.mode === "navigate") {
     e.respondWith(fetch(req)
       .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return r; })

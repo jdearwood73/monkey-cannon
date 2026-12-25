@@ -4198,8 +4198,8 @@ const HOWTO_SCENES = [
   { say: "The first monkey to spell MONKEY wins! Ready? Let's go bananas!",
     do: async () => { await zoomTo(FULL_VIEW, 700); await monkeyDance(); } }
 ];
-// set to true once the narration files are in the audio folder (until then the video is captions only)
-const HOWTO_AUDIO = false;
+// narration files are in the audio folder (set to false for captions only)
+const HOWTO_AUDIO = true;
 const HOWTO = { on: false, voice: HOWTO_AUDIO, skip: null, audio: null };
 // Coco's lines are recorded narration (audio/howto-01.mp3 …). Without the recording (voice off, or the file
 // can't load) the caption simply stays up for reading time.
@@ -4207,16 +4207,18 @@ function speak(text, i) {
   const readTime = () => sleep(Math.max(2200, text.length * 62));
   if (!HOWTO.voice) return readTime();
   return new Promise(res => {
-    const a = HOWTO.audio = new Audio(`audio/howto-${String(i + 1).padStart(2, "0")}.mp3`);
+    // one player reused for every line: iPhones only let a player speak if it was first started by a tap
+    const a = HOWTO.audio = HOWTO.audio || new Audio();
     let done = false;
     const end = () => { if (!done) { done = true; res(); } };
     a.onended = end;
     a.onerror = () => readTime().then(end);
+    a.src = `audio/howto-${String(i + 1).padStart(2, "0")}.mp3`;
     a.play().catch(() => readTime().then(end));
     setTimeout(end, text.length * 120 + 4000);   // never hang if the audio stalls
   });
 }
-const hush = () => { if (HOWTO.audio) { HOWTO.audio.pause(); HOWTO.audio = null; } };
+const hush = () => { if (HOWTO.audio) HOWTO.audio.pause(); };
 async function playHowto() {
   if (HOWTO.on) return;
   HOWTO.on = true;
